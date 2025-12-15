@@ -6,7 +6,16 @@
 {% block content %}
 <div class="max-w-4xl mx-auto p-6">
     <div class="bg-white rounded-lg shadow-lg p-8">
-        <h1 class="text-3xl font-bold text-gray-800 mb-6">Nueva Solicitud de Servicio</h1>
+        <!-- Agregar botón home y mejorar navegación -->
+        <div class="flex items-center justify-between mb-6">
+            <h1 class="text-3xl font-bold text-gray-800">Nueva Solicitud de Servicio</h1>
+            <a href="{% url 'usuarios:dashboard_cliente' %}" class="flex items-center gap-2 text-gray-600 hover:text-gray-800 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                </svg>
+                <span class="font-semibold">Volver al Inicio</span>
+            </a>
+        </div>
         
         {% if messages %}
             {% for message in messages %}
@@ -20,48 +29,26 @@
             {% csrf_token %}
             
             <div class="space-y-6">
-                <!-- Tipo de Vehículo -->
+                <!-- Tipo de Servicio -->
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Tipo de Vehículo *</label>
-                    <select name="tipo_vehiculo" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
-                        <option value="">Seleccione tipo de vehículo</option>
-                        {% for tipo in tipos_vehiculo %}
-                        <option value="{{ tipo.id_tipo_vehiculo }}">{{ tipo.descripcion }}</option>
-                        {% endfor %}
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Tipo de Servicio *</label>
+                    <select name="tipo_servicio" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        <option value="">Seleccione tipo de servicio</option>
+                        <option value="urbano">Urbano</option>
+                        <option value="intermunicipal">Intermunicipal</option>
+                        <option value="especial">Especial</option>
                     </select>
                 </div>
 
-                <!-- Origen -->
+                <!-- Origen y Destino -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Región Origen *</label>
-                        <select name="region_origen" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
-                            <option value="">Seleccione región</option>
-                            {% for region in regiones %}
-                            <option value="{{ region.id_region }}">{{ region.nombre }}</option>
-                            {% endfor %}
-                        </select>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Origen *</label>
+                        <input type="text" name="origen" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Dirección de origen completa">
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Dirección Origen *</label>
-                        <input type="text" name="direccion_origen" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Dirección completa">
-                    </div>
-                </div>
-
-                <!-- Destino -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Región Destino *</label>
-                        <select name="region_destino" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
-                            <option value="">Seleccione región</option>
-                            {% for region in regiones %}
-                            <option value="{{ region.id_region }}">{{ region.nombre }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Dirección Destino *</label>
-                        <input type="text" name="direccion_destino" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Dirección completa">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Destino *</label>
+                        <input type="text" name="destino" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Dirección de destino completa">
                     </div>
                 </div>
 
@@ -72,27 +59,32 @@
                         <input type="date" name="fecha_servicio" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Hora del Servicio (opcional)</label>
-                        <input type="time" name="hora_servicio" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Hora del Servicio *</label>
+                        <input type="time" name="hora_servicio" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
                     </div>
                 </div>
 
-                <!-- Descripción de la Carga -->
+                <!-- Número de Pasajeros -->
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Descripción de la Carga *</label>
-                    <textarea name="descripcion_carga" required rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Describa qué tipo de mercancía será transportada"></textarea>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Número de Pasajeros *</label>
+                    <input type="number" name="num_pasajeros" required min="1" value="1" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
                 </div>
 
-                <!-- Peso Aproximado -->
+                <!-- Tipo de Vehículo -->
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Peso Aproximado (kg)</label>
-                    <input type="number" step="0.01" name="peso_aproximado" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Ej: 1500">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Tipo de Vehículo (opcional)</label>
+                    <select name="tipo_vehiculo" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                        <option value="">Seleccione tipo de vehículo</option>
+                        {% for tipo in tipos_vehiculo %}
+                        <option value="{{ tipo.id_tipo }}">{{ tipo.nombre }} - {{ tipo.capacidad_pasajeros }} pasajeros</option>
+                        {% endfor %}
+                    </select>
                 </div>
 
                 <!-- Observaciones -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Observaciones Adicionales</label>
-                    <textarea name="observaciones" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Cualquier información adicional relevante"></textarea>
+                    <textarea name="observaciones" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Cualquier información adicional relevante (tipo de equipaje, necesidades especiales, etc.)"></textarea>
                 </div>
 
                 <!-- Botones -->
@@ -100,7 +92,7 @@
                     <button type="submit" class="flex-1 bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition font-semibold">
                         Crear Solicitud
                     </button>
-                    <a href="{% url 'dashboard_cliente' %}" class="flex-1 text-center bg-gray-200 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-300 transition font-semibold">
+                    <a href="{% url 'usuarios:dashboard_cliente' %}" class="flex-1 text-center bg-gray-200 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-300 transition font-semibold">
                         Cancelar
                     </a>
                 </div>

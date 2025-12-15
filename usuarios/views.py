@@ -512,9 +512,11 @@ def restablecer_password(request, token):
 def dashboard_cliente(request):
     usuario_id = request.session.get('usuario_id')
     
-    solicitudes_activas = Solicitud.objects.filter(
+    filtro_estado = request.GET.get('filtro', 'todos')
+    
+    solicitudes_aceptadas = Solicitud.objects.filter(
         cliente_id=usuario_id,
-        estado__in=['pendiente', 'cotizada', 'aceptada', 'asignada', 'en_proceso']
+        estado='aceptada'
     ).count()
     
     solicitudes_pendientes = Solicitud.objects.filter(
@@ -532,16 +534,38 @@ def dashboard_cliente(request):
         estado='completada'
     ).count()
     
-    solicitudes_recientes = Solicitud.objects.filter(
-        cliente_id=usuario_id
-    ).order_by('-fecha_creacion')[:5]
+    if filtro_estado == 'aceptadas':
+        solicitudes_recientes = Solicitud.objects.filter(
+            cliente_id=usuario_id,
+            estado='aceptada'
+        ).order_by('-fecha_creacion')[:10]
+    elif filtro_estado == 'pendientes':
+        solicitudes_recientes = Solicitud.objects.filter(
+            cliente_id=usuario_id,
+            estado='pendiente'
+        ).order_by('-fecha_creacion')[:10]
+    elif filtro_estado == 'proceso':
+        solicitudes_recientes = Solicitud.objects.filter(
+            cliente_id=usuario_id,
+            estado__in=['asignada', 'en_proceso']
+        ).order_by('-fecha_creacion')[:10]
+    elif filtro_estado == 'completadas':
+        solicitudes_recientes = Solicitud.objects.filter(
+            cliente_id=usuario_id,
+            estado='completada'
+        ).order_by('-fecha_creacion')[:10]
+    else:  # todos
+        solicitudes_recientes = Solicitud.objects.filter(
+            cliente_id=usuario_id
+        ).order_by('-fecha_creacion')[:10]
     
     return render(request, 'cliente/dashboard.html', {
-        'solicitudes_activas': solicitudes_activas,
+        'solicitudes_aceptadas': solicitudes_aceptadas,
         'solicitudes_pendientes': solicitudes_pendientes,
         'solicitudes_proceso': solicitudes_proceso,
         'solicitudes_completadas': solicitudes_completadas,
         'solicitudes_recientes': solicitudes_recientes,
+        'filtro_actual': filtro_estado,
     })
 
 

@@ -7,9 +7,12 @@ from empresas.models import Region
 from operaciones.models import Operacion
 from notificaciones.utils import notificar_nueva_solicitud, notificar_nueva_cotizacion, notificar_cotizacion_aceptada
 
-@login_required
 def crear_solicitud(request):
     """Vista para que el cliente cree una solicitud de servicio"""
+    print("[v0] crear_solicitud view called")
+    print(f"[v0] Method: {request.method}")
+    print(f"[v0] Session usuario_id: {request.session.get('usuario_id')}")
+    
     if not request.session.get('usuario_id'):
         messages.error(request, 'Debe iniciar sesión para crear una solicitud.')
         return redirect('usuarios:login')
@@ -26,7 +29,7 @@ def crear_solicitud(request):
                 destino=request.POST.get('destino'),
                 fecha_servicio=request.POST.get('fecha_servicio'),
                 hora_servicio=request.POST.get('hora_servicio'),
-                num_pasajeros=request.POST.get('num_pasajeros') or 1,
+                num_pasajeros=int(request.POST.get('num_pasajeros', 1)),
                 observaciones=request.POST.get('observaciones', ''),
                 estado='pendiente'
             )
@@ -48,19 +51,29 @@ def crear_solicitud(request):
         'tipos_vehiculo': tipos_vehiculo,
     })
 
-@login_required
 def mis_solicitudes(request):
     """Vista para que el cliente vea sus solicitudes"""
-    solicitudes = Solicitud.objects.filter(cliente=request.user).order_by('-fecha_creacion')
+    if not request.session.get('usuario_id'):
+        messages.error(request, 'Debe iniciar sesión.')
+        return redirect('usuarios:login')
+    
+    from usuarios.models import Usuario
+    cliente = Usuario.objects.get(id_usuario=request.session.get('usuario_id'))
+    solicitudes = Solicitud.objects.filter(cliente=cliente).order_by('-fecha_creacion')
     
     return render(request, 'solicitudes/mis_solicitudes.html', {
         'solicitudes': solicitudes
     })
 
-@login_required
 def detalle_solicitud(request, solicitud_id):
     """Vista para ver detalle de solicitud y sus cotizaciones"""
-    solicitud = get_object_or_404(Solicitud, id_solicitud=solicitud_id, cliente=request.user)
+    if not request.session.get('usuario_id'):
+        messages.error(request, 'Debe iniciar sesión.')
+        return redirect('usuarios:login')
+    
+    from usuarios.models import Usuario
+    cliente = Usuario.objects.get(id_usuario=request.session.get('usuario_id'))
+    solicitud = get_object_or_404(Solicitud, id_solicitud=solicitud_id, cliente=cliente)
     cotizaciones = solicitud.cotizaciones.all().order_by('monto')
     
     try:
@@ -80,10 +93,15 @@ def detalle_solicitud(request, solicitud_id):
         'operacion': operacion,
     })
 
-@login_required
 def cancelar_solicitud(request, solicitud_id):
     """Vista para cancelar una solicitud"""
-    solicitud = get_object_or_404(Solicitud, id_solicitud=solicitud_id, cliente=request.user)
+    if not request.session.get('usuario_id'):
+        messages.error(request, 'Debe iniciar sesión.')
+        return redirect('usuarios:login')
+    
+    from usuarios.models import Usuario
+    cliente = Usuario.objects.get(id_usuario=request.session.get('usuario_id'))
+    solicitud = get_object_or_404(Solicitud, id_solicitud=solicitud_id, cliente=cliente)
     
     if solicitud.estado in ['pendiente', 'cotizada']:
         solicitud.estado = 'cancelada'
@@ -94,14 +112,19 @@ def cancelar_solicitud(request, solicitud_id):
     
     return redirect('mis_solicitudes')
 
-@login_required
 def aceptar_cotizacion(request, cotizacion_id):
     """Vista para aceptar una cotización"""
+    if not request.session.get('usuario_id'):
+        messages.error(request, 'Debe iniciar sesión.')
+        return redirect('usuarios:login')
+    
+    from usuarios.models import Usuario
+    cliente = Usuario.objects.get(id_usuario=request.session.get('usuario_id'))
     cotizacion = get_object_or_404(Cotizacion, id_cotizacion=cotizacion_id)
     solicitud = cotizacion.solicitud
     
     # Verificar que el usuario sea el dueño de la solicitud
-    if solicitud.cliente != request.user:
+    if solicitud.cliente != cliente:
         messages.error(request, 'No tiene permisos para aceptar esta cotización.')
         return redirect('mis_solicitudes')
     

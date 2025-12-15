@@ -10,11 +10,11 @@
         <div class="max-w-7xl mx-auto px-4 py-6">
             <div class="flex justify-between items-center">
                 <div>
-                    <h1 class="text-3xl font-bold text-gray-900">Bienvenido, {{ request.user.nombre }}</h1>
+                    <h1 class="text-3xl font-bold text-gray-900">Bienvenido,</h1>
                     <p class="text-gray-600">Panel de Cliente</p>
                 </div>
                 <div class="flex items-center gap-4">
-                    <a href="{% url 'crear_solicitud' %}" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition font-semibold">
+                    <a href="{% url 'solicitudes:crear_solicitud' %}" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition font-semibold">
                         Nueva Solicitud
                     </a>
                 </div>
@@ -22,74 +22,103 @@
         </div>
     </div>
 
-    <!-- Stats Cards -->
+    <!-- Stats Cards - Ahora son clickeables -->
     <div class="max-w-7xl mx-auto px-4 py-8">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-            <div class="bg-white rounded-lg shadow p-6">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-gray-600 text-sm">Solicitudes Activas</p>
-                        <p class="text-3xl font-bold text-blue-600">{{ solicitudes_activas }}</p>
-                    </div>
-                    <div class="bg-blue-100 p-3 rounded-lg">
-                        <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                        </svg>
+            <!-- Convertir KPIs en botones de filtro interactivos -->
+            
+            <!-- Solicitudes Aceptadas (cambio de "Activas" a "Aceptadas") -->
+            <a href="?filtro=aceptadas" class="block">
+                <div class="bg-white rounded-lg shadow p-6 cursor-pointer transition hover:shadow-lg {% if filtro_actual == 'aceptadas' %}ring-2 ring-blue-500{% endif %}">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">Solicitudes Aceptadas</p>
+                            <p class="text-3xl font-bold text-blue-600">{{ solicitudes_aceptadas }}</p>
+                        </div>
+                        <div class="bg-blue-100 p-3 rounded-lg">
+                            <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </a>
 
-            <div class="bg-white rounded-lg shadow p-6">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-gray-600 text-sm">Pendientes</p>
-                        <p class="text-3xl font-bold text-yellow-600">{{ solicitudes_pendientes }}</p>
-                    </div>
-                    <div class="bg-yellow-100 p-3 rounded-lg">
-                        <svg class="w-8 h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                        </svg>
+            <!-- Pendientes -->
+            <a href="?filtro=pendientes" class="block">
+                <div class="bg-white rounded-lg shadow p-6 cursor-pointer transition hover:shadow-lg {% if filtro_actual == 'pendientes' %}ring-2 ring-yellow-500{% endif %}">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">Pendientes</p>
+                            <p class="text-3xl font-bold text-yellow-600">{{ solicitudes_pendientes }}</p>
+                        </div>
+                        <div class="bg-yellow-100 p-3 rounded-lg">
+                            <svg class="w-8 h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </a>
 
-            <div class="bg-white rounded-lg shadow p-6">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-gray-600 text-sm">En Proceso</p>
-                        <p class="text-3xl font-bold text-purple-600">{{ solicitudes_proceso }}</p>
-                    </div>
-                    <div class="bg-purple-100 p-3 rounded-lg">
-                        <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-                        </svg>
+            <!-- En Proceso -->
+            <a href="?filtro=proceso" class="block">
+                <div class="bg-white rounded-lg shadow p-6 cursor-pointer transition hover:shadow-lg {% if filtro_actual == 'proceso' %}ring-2 ring-purple-500{% endif %}">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">En Proceso</p>
+                            <p class="text-3xl font-bold text-purple-600">{{ solicitudes_proceso }}</p>
+                        </div>
+                        <div class="bg-purple-100 p-3 rounded-lg">
+                            <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </a>
 
-            <div class="bg-white rounded-lg shadow p-6">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-gray-600 text-sm">Completadas</p>
-                        <p class="text-3xl font-bold text-green-600">{{ solicitudes_completadas }}</p>
-                    </div>
-                    <div class="bg-green-100 p-3 rounded-lg">
-                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                        </svg>
+            <!-- Completadas -->
+            <a href="?filtro=completadas" class="block">
+                <div class="bg-white rounded-lg shadow p-6 cursor-pointer transition hover:shadow-lg {% if filtro_actual == 'completadas' %}ring-2 ring-green-500{% endif %}">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">Completadas</p>
+                            <p class="text-3xl font-bold text-green-600">{{ solicitudes_completadas }}</p>
+                        </div>
+                        <div class="bg-green-100 p-3 rounded-lg">
+                            <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </a>
         </div>
 
         <!-- Recent Solicitudes -->
         <div class="bg-white rounded-lg shadow">
             <div class="p-6 border-b border-gray-200">
                 <div class="flex justify-between items-center">
-                    <h2 class="text-xl font-bold text-gray-800">Solicitudes Recientes</h2>
-                    <a href="{% url 'mis_solicitudes' %}" class="text-blue-600 hover:text-blue-700 font-semibold">
-                        Ver Todas →
-                    </a>
+                    <!-- Mostrar filtro activo en el título -->
+                    <h2 class="text-xl font-bold text-gray-800">
+                        {% if filtro_actual == 'aceptadas' %}Solicitudes Aceptadas
+                        {% elif filtro_actual == 'pendientes' %}Solicitudes Pendientes
+                        {% elif filtro_actual == 'proceso' %}Solicitudes en Proceso
+                        {% elif filtro_actual == 'completadas' %}Solicitudes Completadas
+                        {% else %}Todas las Solicitudes{% endif %}
+                    </h2>
+                    <div class="flex gap-2">
+                        <!-- Botón para limpiar filtro -->
+                        {% if filtro_actual != 'todos' %}
+                        <a href="?" class="text-gray-600 hover:text-gray-700 font-semibold text-sm">
+                            Ver Todas
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'solicitudes:mis_solicitudes' %}" class="text-blue-600 hover:text-blue-700 font-semibold">
+                            Ver Todas →
+                        </a>
+                    </div>
                 </div>
             </div>
             <div class="p-6">
@@ -116,16 +145,16 @@
                         <div class="grid grid-cols-2 gap-4 text-sm mb-3">
                             <div>
                                 <p class="text-gray-600">Origen</p>
-                                <p class="font-semibold">{{ solicitud.region_origen.nombre }}</p>
+                                <p class="font-semibold">{{ solicitud.origen }}</p>
                             </div>
                             <div>
                                 <p class="text-gray-600">Destino</p>
-                                <p class="font-semibold">{{ solicitud.region_destino.nombre }}</p>
+                                <p class="font-semibold">{{ solicitud.destino }}</p>
                             </div>
                         </div>
                         <div class="flex justify-between items-center">
-                            <p class="text-sm text-gray-600">{{ solicitud.tipo_vehiculo.descripcion }} - {{ solicitud.fecha_servicio|date:"d/m/Y" }}</p>
-                            <a href="{% url 'detalle_solicitud' solicitud.id_solicitud %}" class="text-blue-600 hover:text-blue-700 text-sm font-semibold">
+                            <p class="text-sm text-gray-600">Vehículo de pasajeros estándar - {{ solicitud.fecha_servicio|date:"d/m/Y" }}</p>
+                            <a href="{% url 'solicitudes:detalle_solicitud' solicitud.id_solicitud %}" class="text-blue-600 hover:text-blue-700 text-sm font-semibold">
                                 Ver Detalles →
                             </a>
                         </div>
@@ -137,9 +166,15 @@
                     <svg class="mx-auto h-16 w-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                     </svg>
-                    <h3 class="text-lg font-semibold text-gray-800 mb-2">No tienes solicitudes</h3>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">No tienes solicitudes
+                        {% if filtro_actual == 'aceptadas' %}aceptadas
+                        {% elif filtro_actual == 'pendientes' %}pendientes
+                        {% elif filtro_actual == 'proceso' %}en proceso
+                        {% elif filtro_actual == 'completadas' %}completadas
+                        {% endif %}
+                    </h3>
                     <p class="text-gray-600 mb-4">Crea tu primera solicitud de transporte</p>
-                    <a href="{% url 'crear_solicitud' %}" class="inline-block bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">
+                    <a href="{% url 'solicitudes:crear_solicitud' %}" class="inline-block bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">
                         Crear Solicitud
                     </a>
                 </div>

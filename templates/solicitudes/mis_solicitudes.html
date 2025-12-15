@@ -7,7 +7,7 @@
 <div class="max-w-7xl mx-auto p-6">
     <div class="flex justify-between items-center mb-6">
         <h1 class="text-3xl font-bold text-gray-800">Mis Solicitudes de Servicio</h1>
-        <a href="{% url 'crear_solicitud' %}" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition">
+        <a href="{% url 'solicitudes:crear_solicitud' %}" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition">
             Nueva Solicitud
         </a>
     </div>
@@ -70,11 +70,11 @@
             </div>
             
             <div class="flex gap-3">
-                <a href="{% url 'detalle_solicitud' solicitud.id_solicitud %}" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition text-sm">
+                <a href="{% url 'solicitudes:detalle_solicitud' solicitud.id_solicitud %}" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition text-sm">
                     Ver Detalles
                 </a>
                 {% if solicitud.estado in 'pendiente,cotizada' %}
-                <a href="{% url 'cancelar_solicitud' solicitud.id_solicitud %}" onclick="return confirm('¿Está seguro de cancelar esta solicitud?')" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition text-sm">
+                <a href="{% url 'solicitudes:cancelar_solicitud' solicitud.id_solicitud %}" onclick="return confirm('¿Está seguro de cancelar esta solicitud?')" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition text-sm">
                     Cancelar Solicitud
                 </a>
                 {% endif %}
@@ -89,7 +89,7 @@
         </svg>
         <h3 class="text-xl font-semibold text-gray-800 mb-2">No tienes solicitudes</h3>
         <p class="text-gray-600 mb-6">Crea tu primera solicitud de transporte</p>
-        <a href="{% url 'crear_solicitud' %}" class="inline-block bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition">
+        <a href="{% url 'solicitudes:crear_solicitud' %}" class="inline-block bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition">
             Crear Solicitud
         </a>
     </div>
