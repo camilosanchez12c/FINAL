@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operadores Pendientes - Admin TEN Transportes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; min-height: 100vh; }
+        
+        .sidebar {
+            position: fixed; left: 0; top: 0; width: 260px; height: 100vh;
+            background: linear-gradient(180deg, #1a3a4a 0%, #0f2a36 100%);
+            padding: 20px 0; z-index: 100;
+        }
+        .sidebar-logo { padding: 0 25px 25px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px; }
+        .sidebar-logo img { height: 40px; }
+        .sidebar-menu { list-style: none; padding: 0 15px; }
+        .sidebar-menu li { margin-bottom: 5px; }
+        .sidebar-menu a {
+            display: flex; align-items: center; gap: 12px; padding: 12px 15px;
+            color: rgba(255,255,255,0.7); text-decoration: none; border-radius: 10px;
+            transition: all 0.3s; font-size: 14px;
+        }
+        .sidebar-menu a:hover { background: rgba(255,255,255,0.1); color: white; }
+        .sidebar-menu a.active { background: #f5a623; color: #1a3a4a; font-weight: 600; }
+        .sidebar-menu svg { width: 20px; height: 20px; }
+        .sidebar-footer { position: absolute; bottom: 20px; left: 0; right: 0; padding: 0 15px; }
+        .sidebar-footer a {
+            display: flex; align-items: center; gap: 10px; padding: 12px 15px;
+            color: #ef4444; text-decoration: none; border-radius: 10px; font-size: 14px;
+        }
+        .sidebar-footer a:hover { background: rgba(239,68,68,0.1); }
+        
+        .main-content { margin-left: 260px; padding: 30px; min-height: 100vh; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .page-title { font-size: 24px; font-weight: 700; color: #1a3a4a; }
+        .btn-back {
+            display: flex; align-items: center; gap: 8px; padding: 10px 20px;
+            background: white; border: 1px solid #e2e8f0; border-radius: 10px;
+            color: #64748b; text-decoration: none; font-size: 14px;
+        }
+        .btn-back:hover { background: #f8fafc; color: #1a3a4a; }
+        
+        .section-card {
+            background: white; border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); overflow: hidden;
+        }
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th {
+            background: #f8fafc; padding: 15px 20px; text-align: left;
+            font-size: 12px; font-weight: 600; color: #64748b;
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .data-table td {
+            padding: 15px 20px; border-bottom: 1px solid #f1f5f9;
+            font-size: 14px; color: #334155;
+        }
+        .data-table tr:hover { background: #f8fafc; }
+        
+        .badge-vigente { background: #d1fae5; color: #065f46; padding: 4px 10px; border-radius: 20px; font-size: 11px; }
+        .badge-vencida { background: #fee2e2; color: #991b1b; padding: 4px 10px; border-radius: 20px; font-size: 11px; }
+        
+        .action-btns { display: flex; gap: 8px; }
+        .btn-aprobar {
+            background: #10b981; color: white; border: none; padding: 8px 16px;
+            border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer;
+        }
+        .btn-aprobar:hover { background: #059669; }
+        .btn-rechazar {
+            background: #fee2e2; color: #dc2626; border: none; padding: 8px 16px;
+            border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer;
+        }
+        .btn-rechazar:hover { background: #fecaca; }
+        
+        .empty-state { text-align: center; padding: 60px 20px; color: #64748b; }
+        .empty-state svg { width: 80px; height: 80px; margin-bottom: 20px; opacity: 0.3; }
+        
+        .alert-success {
+            background: #d1fae5; border: 1px solid #a7f3d0; color: #065f46;
+            padding: 15px 20px; border-radius: 10px; margin-bottom: 20px;
+        }
+        .alert-error {
+            background: #fee2e2; border: 1px solid #fecaca; color: #991b1b;
+            padding: 15px 20px; border-radius: 10px; margin-bottom: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar { width: 70px; }
+            .sidebar-menu a span, .sidebar-footer a span { display: none; }
+            .main-content { margin-left: 70px; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <a href="{% url 'core:inicio' %}"><img src="/static/images/logo.png" alt="TEN"></a>
+        </div>
+        <ul class="sidebar-menu">
+            <li>
+                <a href="{% url 'usuarios:dashboard_admin' %}">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'usuarios:admin_empresas_pendientes' %}">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                    <span>Empresas</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'usuarios:admin_operadores_pendientes' %}" class="active">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <span>Operadores</span>
+                </a>
+            </li>
+        </ul>
+        <div class="sidebar-footer">
+            <a href="{% url 'usuarios:logout' %}">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                <span>Salir</span>
+            </a>
+        </div>
+    </aside>
+    
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title">Operadores Pendientes</h1>
+            <a href="{% url 'usuarios:dashboard_admin' %}" class="btn-back">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                Volver al Dashboard
+            </a>
+        </div>
+        
+        {% if messages %}
+            {% for message in messages %}
+                <div class="{% if message.tags == 'success' %}alert-success{% else %}alert-error{% endif %}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        
+        <div class="section-card">
+            {% if operadores %}
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Operador</th>
+                            <th>Contacto</th>
+                            <th>Licencia</th>
+                            <th>Categoría</th>
+                            <th>Vencimiento</th>
+                            <th>Experiencia</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for operador in operadores %}
+                        <tr>
+                            <td><strong>{{ operador.usuario.nombre }}</strong></td>
+                            <td>
+                                {{ operador.usuario.email }}<br>
+                                <small style="color:#64748b;">{{ operador.usuario.telefono }}</small>
+                            </td>
+                            <td>{{ operador.numero_licencia }}</td>
+                            <td>{{ operador.categoria_licencia }}</td>
+                            <td>
+                                {{ operador.fecha_vencimiento_licencia|date:"d/m/Y" }}<br>
+                                {% if operador.licencia_vigente %}
+                                    <span class="badge-vigente">Vigente</span>
+                                {% else %}
+                                    <span class="badge-vencida">Vencida</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ operador.experiencia_años }} años</td>
+                            <td>
+                                <div class="action-btns">
+                                    <form method="POST" action="{% url 'usuarios:admin_aprobar_operador' operador.id_operador %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn-aprobar">Autorizar</button>
+                                    </form>
+                                    <form method="POST" action="{% url 'usuarios:admin_rechazar_operador' operador.id_operador %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn-rechazar">Rechazar</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="empty-state">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <h3>No hay operadores pendientes</h3>
+                    <p>Todas las solicitudes han sido procesadas</p>
+                </div>
+            {% endif %}
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro Operador - TEN Transportes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; min-height: 100vh; display: flex; flex-direction: column; }
+        .header { background-color: #1a3a4a; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .header img { height: 45px; }
+        .header a.home-link { color: white; text-decoration: none; font-weight: 500; }
+        .header a.home-link:hover { color: #f5a623; }
+        
+        .main-content {
+            flex: 1;
+            background: linear-gradient(rgba(0,50,70,0.7), rgba(0,50,70,0.7)),
+                        url('/static/images/login.jpg') center/cover no-repeat;
+            display: flex; align-items: center; justify-content: center; padding: 40px 20px;
+        }
+        
+        .registro-card {
+            background: white; border-radius: 20px; box-shadow: 0 15px 50px rgba(0,0,0,0.25);
+            max-width: 800px; width: 100%; padding: 45px 40px;
+        }
+        
+        .registro-title {
+            font-family: 'Playfair Display', serif; font-style: italic; font-size: 2rem;
+            color: #1a3a4a; text-align: center; margin-bottom: 10px;
+        }
+        .registro-subtitle { text-align: center; color: #6b7c85; font-size: 14px; margin-bottom: 30px; }
+        
+        .section-title {
+            font-size: 14px; font-weight: 600; color: #1a3a4a;
+            margin-bottom: 15px; padding-bottom: 8px; border-bottom: 2px solid #f5a623; margin-top: 25px;
+        }
+        .section-title:first-of-type { margin-top: 0; }
+        
+        .form-row { display: flex; gap: 15px; }
+        .form-group { flex: 1; margin-bottom: 15px; position: relative; }
+        .form-label { font-size: 13px; font-weight: 500; color: #4a5568; margin-bottom: 5px; display: block; }
+        
+        .form-input, .form-select {
+            width: 100%; padding: 12px 15px; border: 2px solid transparent; border-radius: 10px;
+            background-color: #e8eef2; font-size: 14px; font-family: 'Inter', sans-serif;
+            color: #2d3748; transition: all 0.3s;
+        }
+        .form-input::placeholder { color: #8896a1; }
+        .form-input:focus, .form-select:focus { outline: none; background-color: #dce5eb; border-color: #f5a623; }
+        .form-input.is-valid, .form-select.is-valid { border-color: #10b981; background-color: #ecfdf5; }
+        .form-input.is-invalid, .form-select.is-invalid { border-color: #ef4444; background-color: #fef2f2; }
+        
+        .error-message { color: #ef4444; font-size: 11px; margin-top: 4px; display: none; }
+        .error-message.show { display: block; }
+        
+        .success-indicator { position: absolute; right: 12px; top: 35px; color: #10b981; font-weight: bold; display: none; }
+        .success-indicator.show { display: block; }
+        
+        /* Estilos para documentos */
+        .documento-group { margin-bottom: 20px; }
+        .documento-label { font-size: 13px; font-weight: 600; color: #1a3a4a; margin-bottom: 8px; display: block; }
+        .documento-row { display: flex; gap: 10px; align-items: flex-start; }
+        
+        .file-input-wrapper { position: relative; overflow: hidden; display: inline-block; width: 100%; }
+        .file-input-wrapper input[type=file] { font-size: 100px; position: absolute; left: 0; top: 0; opacity: 0; cursor: pointer; }
+        .file-btn {
+            display: flex; align-items: center; gap: 8px; padding: 12px 15px;
+            background-color: #e8eef2; border: 2px dashed #c5d1d8; border-radius: 10px;
+            color: #6b7c85; font-size: 13px; cursor: pointer; transition: all 0.3s;
+        }
+        .file-btn:hover { border-color: #f5a623; background-color: #fef9f0; }
+        .file-btn.has-file { border-color: #10b981; background-color: #ecfdf5; color: #065f46; border-style: solid; }
+        .file-name { font-size: 12px; color: #10b981; margin-top: 5px; display: none; }
+        .file-name.show { display: block; }
+        
+        /* Estilos para imágenes del vehículo */
+        .imagenes-container { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-top: 10px; }
+        .imagen-upload {
+            border: 2px dashed #c5d1d8; border-radius: 12px; padding: 20px; text-align: center;
+            background-color: #f8fafc; transition: all 0.3s; position: relative; min-height: 120px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .imagen-upload:hover { border-color: #f5a623; background-color: #fef9f0; }
+        .imagen-upload.has-image { border-color: #10b981; background-color: #ecfdf5; border-style: solid; }
+        .imagen-upload input[type=file] { position: absolute; width: 100%; height: 100%; top: 0; left: 0; opacity: 0; cursor: pointer; }
+        .imagen-upload .icon { color: #94a3b8; margin-bottom: 8px; }
+        .imagen-upload .text { font-size: 12px; color: #64748b; }
+        .imagen-upload .preview { max-width: 100%; max-height: 80px; border-radius: 8px; display: none; }
+        .imagen-upload.has-image .preview { display: block; }
+        .imagen-upload.has-image .icon, .imagen-upload.has-image .text { display: none; }
+        
+        .btn-registro {
+            width: 100%; max-width: 300px; margin: 25px auto 0; display: block; padding: 14px;
+            background: linear-gradient(135deg, #f5a623 0%, #e8943d 100%); border: none; border-radius: 30px;
+            color: white; font-size: 14px; font-weight: 600; letter-spacing: 1.5px; cursor: pointer; transition: all 0.3s;
+        }
+        .btn-registro:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(245, 166, 35, 0.4); }
+        
+        .alert-info {
+            background-color: #e0f2fe; border: 1px solid #7dd3fc; color: #0369a1;
+            padding: 12px 15px; border-radius: 10px; margin-top: 20px; font-size: 13px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .alert-warning {
+            background-color: #fef3c7; border: 1px solid #fcd34d; color: #92400e;
+            padding: 10px 15px; border-radius: 8px; margin-top: 10px; font-size: 12px;
+        }
+        .alert-error { background-color: #fee2e2; border: 1px solid #fecaca; color: #dc2626; padding: 12px 15px; border-radius: 10px; margin-bottom: 20px; font-size: 14px; }
+        
+        .links-section { text-align: center; margin-top: 25px; }
+        .link-login { color: #1a3a4a; font-size: 14px; }
+        .link-login a { color: #f5a623; text-decoration: none; font-weight: 600; }
+        .link-login a:hover { text-decoration: underline; }
+        
+        .footer { background-color: #1a3a4a; padding: 20px; text-align: center; }
+        .footer a { color: white; text-decoration: none; margin: 0 20px; font-size: 14px; }
+        .footer a:hover { text-decoration: underline; }
+        
+        @media (max-width: 600px) { 
+            .form-row, .documento-row { flex-direction: column; gap: 0; } 
+            .registro-card { padding: 35px 25px; }
+            .imagenes-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <a href="{% url 'core:inicio' %}"><img src="/static/images/logo.png" alt="TEN Transportes"></a>
+        <a href="{% url 'core:inicio' %}" class="home-link">Home</a>
+    </header>
+    
+    <main class="main-content">
+        <div class="registro-card">
+            <h1 class="registro-title">Registro de Operador</h1>
+            <p class="registro-subtitle">Regístrate como conductor/operador de transporte</p>
+            
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert-error">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+            
+            {% if no_empresas_disponibles %}
+                <div class="alert-error" style="background-color: #fef3c7; border-color: #fcd34d; color: #92400e;">
+                    <strong>⚠️ No hay empresas disponibles</strong><br>
+                    Actualmente no hay empresas validadas a las que puedas vincularte como operador. 
+                    Debes esperar a que una empresa sea aprobada por un administrador o contacta con el soporte.
+                </div>
+            {% endif %}
+            
+            <form method="POST" id="registroOperadorForm" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+                
+                <!-- Datos Personales -->
+                <h3 class="section-title">Datos Personales</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Nombre completo *</label>
+                        <input type="text" name="nombre" id="nombre" class="form-input" placeholder="Tu nombre completo" required>
+                        <span class="success-indicator" id="nombreCheck">✓</span>
+                        <p class="error-message" id="nombreError"></p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Cédula *</label>
+                        <input type="text" name="cedula" id="cedula" class="form-input" placeholder="Ej: 1234567890" required>
+                        <span class="success-indicator" id="cedulaCheck">✓</span>
+                        <p class="error-message" id="cedulaError"></p>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Correo electrónico *</label>
+                        <input type="email" name="email" id="email" class="form-input" placeholder="correo@ejemplo.com" required>
+                        <span class="success-indicator" id="emailCheck">✓</span>
+                        <p class="error-message" id="emailError"></p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Teléfono *</label>
+                        <input type="tel" name="telefono" id="telefono" class="form-input" placeholder="3001234567" required>
+                        <span class="success-indicator" id="telefonoCheck">✓</span>
+                        <p class="error-message" id="telefonoError"></p>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Contraseña *</label>
+                        <input type="password" name="password" id="password" class="form-input" placeholder="Mínimo 8 caracteres" required>
+                        <span class="success-indicator" id="passwordCheck">✓</span>
+                        <p class="error-message" id="passwordError"></p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Confirmar contraseña *</label>
+                        <input type="password" name="password_confirm" id="password_confirm" class="form-input" placeholder="Repite tu contraseña" required>
+                        <span class="success-indicator" id="password_confirmCheck">✓</span>
+                        <p class="error-message" id="password_confirmError"></p>
+                    </div>
+                </div>
+                
+                <!-- Empresa y Vehículo -->
+                <h3 class="section-title">Empresa y Vehículo</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="empresa">Empresa vinculada <span class="required">*</span></label>
+                        <select id="empresa" name="empresa" required {% if no_empresas_disponibles %}disabled{% endif %}>
+                            <option value="">Selecciona una empresa</option>
+                            {% for empresa in empresas %}
+                                <option value="{{ empresa.id_empresa }}">{{ empresa.razon_social }}</option>
+                            {% endfor %}
+                        </select>
+                        {% if no_empresas_disponibles %}
+                            <p class="error-message show">Debe haber al menos una empresa validada para poder registrarse como operador.</p>
+                        {% else %}
+                            <p class="error-message" id="empresaError"></p>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="placa">Placa del vehículo <span class="required">*</span></label>
+                        <input type="text" id="placa" name="placa" placeholder="Ej: ABC123" 
+                               pattern="[A-Za-z]{3}[0-9]{3}" title="Formato: 3 letras y 3 números" required>
+                        <span class="success-indicator" id="placaCheck">✓</span>
+                        <p class="error-message" id="placaError"></p>
+                    </div>
+                </div>
+
+                <!-- Agregar campo de categoría de licencia -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="categoria_licencia">Categoría de Licencia <span class="required">*</span></label>
+                        <select id="categoria_licencia" name="categoria_licencia" required>
+                            <option value="">Selecciona una categoría</option>
+                            {% for categoria in categorias %}
+                                <option value="{{ categoria.id_categoria }}">{{ categoria.codigo }} - {{ categoria.descripcion }}</option>
+                            {% endfor %}
+                        </select>
+                        <span class="success-indicator" id="categoria_licenciaCheck">✓</span>
+                        <p class="error-message" id="categoria_licenciaError"></p>
+                    </div>
+                </div>
+                
+                <!-- Imágenes del Vehículo -->
+                <h3 class="section-title">Imágenes del Vehículo (mínimo 4)</h3>
+                <p class="alert-warning">Sube al menos 4 fotos del vehículo: frente, atrás, lateral izquierdo y lateral derecho.</p>
+                
+                <div class="imagenes-container">
+                    <div class="imagen-upload" id="imagen1_container">
+                        <input type="file" name="imagen_vehiculo_1" id="imagen_vehiculo_1" accept="image/*" required>
+                        <div class="icon">
+                            <svg width="40" height="40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        </div>
+                        <div class="text">Foto frontal</div>
+                        <img class="preview" id="preview1">
+                    </div>
+                    <div class="imagen-upload" id="imagen2_container">
+                        <input type="file" name="imagen_vehiculo_2" id="imagen_vehiculo_2" accept="image/*" required>
+                        <div class="icon">
+                            <svg width="40" height="40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        </div>
+                        <div class="text">Foto trasera</div>
+                        <img class="preview" id="preview2">
+                    </div>
+                    <div class="imagen-upload" id="imagen3_container">
+                        <input type="file" name="imagen_vehiculo_3" id="imagen_vehiculo_3" accept="image/*" required>
+                        <div class="icon">
+                            <svg width="40" height="40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        </div>
+                        <div class="text">Lateral izquierdo</div>
+                        <img class="preview" id="preview3">
+                    </div>
+                    <div class="imagen-upload" id="imagen4_container">
+                        <input type="file" name="imagen_vehiculo_4" id="imagen_vehiculo_4" accept="image/*" required>
+                        <div class="icon">
+                            <svg width="40" height="40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        </div>
+                        <div class="text">Lateral derecho</div>
+                        <img class="preview" id="preview4">
+                    </div>
+                </div>
+                <p class="error-message" id="imagenesError" style="text-align: center; margin-top: 10px;"></p>
+                
+                <!-- Documentos del Operador -->
+                <h3 class="section-title">Documentos del Operador</h3>
+                <p class="alert-warning">Los documentos tienen vigencia. Si alguno se vence, tu cuenta será suspendida hasta actualizar el documento.</p>
+                
+                <!-- SOAT -->
+                <div class="documento-group">
+                    <label class="documento-label">SOAT *</label>
+                    <div class="documento-row">
+                        <div class="form-group" style="flex: 2;">
+                            <div class="file-input-wrapper">
+                                <div class="file-btn" id="soat_btn">
+                                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                    Subir documento (PDF)
+                                </div>
+                                <input type="file" name="soat" id="soat" accept=".pdf" required>
+                            </div>
+                            <p class="file-name" id="soat_name"></p>
+                            <p class="error-message" id="soatError"></p>
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label class="form-label">Vencimiento *</label>
+                            <input type="date" name="soat_vencimiento" id="soat_vencimiento" class="form-input" required>
+                            <p class="error-message" id="soat_vencimientoError"></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tecnomecánica -->
+                <div class="documento-group">
+                    <label class="documento-label">Tecnomecánica *</label>
+                    <div class="documento-row">
+                        <div class="form-group" style="flex: 2;">
+                            <div class="file-input-wrapper">
+                                <div class="file-btn" id="tecnomecanica_btn">
+                                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                    Subir documento (PDF)
+                                </div>
+                                <input type="file" name="tecnomecanica" id="tecnomecanica" accept=".pdf" required>
+                            </div>
+                            <p class="file-name" id="tecnomecanica_name"></p>
+                            <p class="error-message" id="tecnomecanicaError"></p>
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label class="form-label">Vencimiento *</label>
+                            <input type="date" name="tecnomecanica_vencimiento" id="tecnomecanica_vencimiento" class="form-input" required>
+                            <p class="error-message" id="tecnomecanica_vencimientoError"></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Pólizas -->
+                <div class="documento-group">
+                    <label class="documento-label">Pólizas *</label>
+                    <div class="documento-row">
+                        <div class="form-group" style="flex: 2;">
+                            <div class="file-input-wrapper">
+                                <div class="file-btn" id="polizas_btn">
+                                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                    Subir documento (PDF)
+                                </div>
+                                <input type="file" name="polizas" id="polizas" accept=".pdf" required>
+                            </div>
+                            <p class="file-name" id="polizas_name"></p>
+                            <p class="error-message" id="polizasError"></p>
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label class="form-label">Vencimiento *</label>
+                            <input type="date" name="polizas_vencimiento" id="polizas_vencimiento" class="form-input" required>
+                            <p class="error-message" id="polizas_vencimientoError"></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- ARL -->
+                <div class="documento-group">
+                    <label class="documento-label">ARL *</label>
+                    <div class="documento-row">
+                        <div class="form-group" style="flex: 2;">
+                            <div class="file-input-wrapper">
+                                <div class="file-btn" id="arl_btn">
+                                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                    Subir documento (PDF)
+                                </div>
+                                <input type="file" name="arl" id="arl" accept=".pdf" required>
+                            </div>
+                            <p class="file-name" id="arl_name"></p>
+                            <p class="error-message" id="arlError"></p>
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label class="form-label">Vencimiento *</label>
+                            <input type="date" name="arl_vencimiento" id="arl_vencimiento" class="form-input" required>
+                            <p class="error-message" id="arl_vencimientoError"></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert-info">
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+                    Tu perfil será verificado por un administrador antes de poder recibir asignaciones de viajes.
+                </div>
+                
+                <button type="submit" class="btn-registro" {% if no_empresas_disponibles %}disabled style="opacity: 0.5; cursor: not-allowed;"{% endif %}>
+                    {% if no_empresas_disponibles %}
+                        NO DISPONIBLE
+                    {% else %}
+                        REGISTRARME
+                    {% endif %}
+                </button>
+            </form>
+            
+            <div class="links-section">
+                <p class="link-login">¿Ya tienes cuenta? <a href="{% url 'usuarios:login' %}?rol=operador">Inicia sesión</a></p>
+            </div>
+        </div>
+    </main>
+    
+    <footer class="footer">
+        <a href="#">Privacidad</a>
+        <a href="#">Términos</a>
+    </footer>
+    
+    <script>
+        const validators = {
+            nombre: () => document.getElementById('nombre').value.length >= 3,
+            cedula: () => /^\d{7,10}$/.test(document.getElementById('cedula').value),
+            email: () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(document.getElementById('email').value),
+            telefono: () => /^\d{10}$/.test(document.getElementById('telefono').value),
+            password: () => document.getElementById('password').value.length >= 8,
+            password_confirm: () => document.getElementById('password').value === document.getElementById('password_confirm').value,
+            empresa: () => document.getElementById('empresa').value !== '',
+            placa: () => /^[A-Za-z]{3}[0-9]{3}$/.test(document.getElementById('placa').value),
+            categoria_licencia: () => document.getElementById('categoria_licencia').value !== ''
+        };
+        
+        // Validadores de fechas
+        const fechaValidators = ['soat_vencimiento', 'tecnomecanica_vencimiento', 'polizas_vencimiento', 'arl_vencimiento'];
+        fechaValidators.forEach(id => {
+            validators[id] = () => {
+                const f = new Date(document.getElementById(id).value);
+                return f > new Date();
+            };
+        });
+        
+        function validateField(fieldId) {
+            const field = document.getElementById(fieldId);
+            if (!field) return true;
+            const value = field.value;
+            const validator = validators[fieldId];
+            const errorEl = document.getElementById(fieldId + 'Error');
+            const checkEl = document.getElementById(fieldId + 'Check');
+            if (!validator) return true;
+            
+            if (value === '') {
+                field.classList.remove('is-valid', 'is-invalid');
+                if (errorEl) errorEl.classList.remove('show');
+                if (checkEl) checkEl.classList.remove('show');
+                return null;
+            }
+            
+            if (validator()) {
+                field.classList.remove('is-invalid'); field.classList.add('is-valid');
+                if (errorEl) errorEl.classList.remove('show');
+                if (checkEl) checkEl.classList.add('show');
+                return true;
+            } else {
+                field.classList.remove('is-valid'); field.classList.add('is-invalid');
+                if (errorEl) { errorEl.textContent = validators[fieldId].message; errorEl.classList.add('show'); }
+                if (checkEl) checkEl.classList.remove('show');
+                return false;
+            }
+        }
+        
+        // Listeners para campos
+        Object.keys(validators).forEach(fieldId => {
+            const field = document.getElementById(fieldId);
+            if (field) {
+                field.addEventListener('input', () => validateField(fieldId));
+                field.addEventListener('blur', () => validateField(fieldId));
+                field.addEventListener('change', () => validateField(fieldId));
+            }
+        });
+        
+        // Preview de imágenes del vehículo
+        for (let i = 1; i <= 4; i++) {
+            const input = document.getElementById('imagen_vehiculo_' + i);
+            const container = document.getElementById('imagen' + i + '_container');
+            const preview = document.getElementById('preview' + i);
+            
+            if (input && container && preview) {
+                input.addEventListener('change', function() {
+                    if (this.files && this.files[0]) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            preview.src = e.target.result;
+                            container.classList.add('has-image');
+                        };
+                        reader.readAsDataURL(this.files[0]);
+                    } else {
+                        container.classList.remove('has-image');
+                        preview.src = '';
+                    }
+                });
+            }
+        }
+        
+        // Listeners para documentos PDF
+        const fileInputs = ['soat', 'tecnomecanica', 'polizas', 'arl'];
+        fileInputs.forEach(id => {
+            const input = document.getElementById(id);
+            const btn = document.getElementById(id + '_btn');
+            const nameEl = document.getElementById(id + '_name');
+            
+            if (input && btn) {
+                input.addEventListener('change', function() {
+                    if (this.files.length > 0) {
+                        btn.classList.add('has-file');
+                        btn.innerHTML = '<svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Documento cargado';
+                        if (nameEl) { nameEl.textContent = this.files[0].name; nameEl.classList.add('show'); }
+                    } else {
+                        btn.classList.remove('has-file');
+                        btn.innerHTML = '<svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg> Subir documento (PDF)';
+                        if (nameEl) nameEl.classList.remove('show');
+                    }
+                });
+            }
+        });
+        
+        // Validación al enviar
+        document.getElementById('registroOperadorForm').addEventListener('submit', function(e) {
+            console.log('[v0] Formulario enviado, validando...');
+            let isValid = true;
+            const textFields = ['nombre', 'cedula', 'email', 'telefono', 'password', 'password_confirm', 'empresa', 'placa', 'categoria_licencia'];
+            
+            textFields.forEach(fieldId => {
+                const result = validateField(fieldId);
+                console.log(`[v0] Campo ${fieldId}: ${result}`);
+                if (result === false || result === null) isValid = false;
+            });
+            
+            // Validar 4 imágenes del vehículo
+            let imagenesCount = 0;
+            for (let i = 1; i <= 4; i++) {
+                const input = document.getElementById('imagen_vehiculo_' + i);
+                if (input && input.files.length > 0) imagenesCount++;
+            }
+            console.log(`[v0] Imágenes subidas: ${imagenesCount}/4`);
+            if (imagenesCount < 4) {
+                document.getElementById('imagenesError').textContent = 'Debes subir al menos 4 imágenes del vehículo';
+                document.getElementById('imagenesError').classList.add('show');
+                isValid = false;
+            } else {
+                document.getElementById('imagenesError').classList.remove('show');
+            }
+            
+            // Validar documentos PDF
+            fileInputs.forEach(id => {
+                const input = document.getElementById(id);
+                const errorEl = document.getElementById(id + 'Error');
+                const hasFile = input && input.files.length > 0;
+                console.log(`[v0] Documento ${id}: ${hasFile ? 'OK' : 'FALTA'}`);
+                if (!hasFile) {
+                    if (errorEl) { errorEl.textContent = 'Este documento es requerido'; errorEl.classList.add('show'); }
+                    isValid = false;
+                } else {
+                    if (errorEl) errorEl.classList.remove('show');
+                }
+            });
+            
+            // Validar fechas
+            fechaValidators.forEach(id => {
+                const result = validateField(id);
+                console.log(`[v0] Fecha ${id}: ${result}`);
+                if (result === false || result === null) isValid = false;
+            });
+            
+            console.log(`[v0] Formulario válido: ${isValid}`);
+            if (!isValid) {
+                e.preventDefault();
+                console.log('[v0] Formulario NO enviado por validación');
+                const firstError = document.querySelector('.form-input.is-invalid, .error-message.show');
+                if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else {
+                console.log('[v0] Formulario enviado al servidor');
+            }
+        });
+    </script>
+</body>
+</html>

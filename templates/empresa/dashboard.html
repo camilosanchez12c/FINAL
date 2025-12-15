@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard Empresa - TEN Transportes{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="mb-4" style="color: #1a3a4a;">Panel de Empresa</h2>
+    
+    {% if empresa_estado == 'pendiente' %}
+        <div class="alert alert-warning">
+            <i class="fas fa-clock"></i> Tu empresa está <strong>pendiente de validación</strong>.
+        </div>
+    {% elif empresa_estado == 'rechazada' %}
+        <div class="alert alert-danger">
+            <i class="fas fa-times-circle"></i> Tu empresa fue <strong>rechazada</strong>.
+        </div>
+    {% else %}
+        <div class="alert alert-success">
+            <i class="fas fa-check-circle"></i> Tu empresa está <strong>validada</strong>.
+        </div>
+    {% endif %}
+    
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card card-custom h-100">
+                <div class="card-body text-center p-4">
+                    <i class="fas fa-bus fa-3x mb-3" style="color: #f5a623;"></i>
+                    <h5>Mis Vehículos</h5>
+                    <p class="text-muted">Gestiona tu flota.</p>
+                    <a href="#" class="btn" style="background: #f5a623; color: white;">Ver Vehículos</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-custom h-100">
+                <div class="card-body text-center p-4">
+                    <i class="fas fa-users fa-3x mb-3" style="color: #f5a623;"></i>
+                    <h5>Mis Operadores</h5>
+                    <p class="text-muted">Administra conductores.</p>
+                    <a href="#" class="btn btn-outline-secondary">Ver Operadores</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-custom h-100">
+                <div class="card-body text-center p-4">
+                    <i class="fas fa-hand-holding-usd fa-3x mb-3" style="color: #f5a623;"></i>
+                    <h5>Ofertar Servicios</h5>
+                    <p class="text-muted">Ver solicitudes disponibles.</p>
+                    <a href="#" class="btn btn-outline-secondary">Ver Solicitudes</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TEN Transportes{% endblock %}</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --color-primary: #1a3a4a;
+            --color-secondary: #f5a623;
+            --color-light: #e8eef2;
+            --color-dark: #0f2a36;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .navbar-custom {
+            background-color: var(--color-primary);
+            padding: 15px 0;
+        }
+        
+        .navbar-custom .navbar-brand img {
+            height: 45px;
+        }
+        
+        .navbar-custom .nav-link {
+            color: white !important;
+            font-weight: 500;
+        }
+        
+        .navbar-custom .nav-link:hover {
+            color: var(--color-secondary) !important;
+        }
+        
+        .btn-primary-custom {
+            background-color: var(--color-secondary);
+            border-color: var(--color-secondary);
+            color: white;
+            font-weight: 600;
+            padding: 10px 25px;
+            border-radius: 5px;
+        }
+        
+        .btn-primary-custom:hover {
+            background-color: #e6951a;
+            border-color: #e6951a;
+            color: white;
+        }
+        
+        .card-custom {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .footer-custom {
+            background-color: var(--color-primary);
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .footer-custom a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+        }
+        
+        .footer-custom a:hover {
+            text-decoration: underline;
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'core:inicio' %}">
+                <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/logo-Hwg9z6U5QEGL3wuvkdh9EOQbbDgbI8.png" alt="TEN Transportes">
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav">
+                    {% if request.session.usuario_id %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-circle"></i> {{ request.session.usuario_nombre }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="#">Mi Perfil</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'usuarios:logout' %}">Cerrar Sesión</a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'core:inicio' %}">Home</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+    {% if messages %}
+        <div class="container mt-3">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    
+    {% block content %}{% endblock %}
+    
+    <footer class="footer-custom">
+        <a href="#">Privacidad</a>
+        <a href="#">Términos</a>
+    </footer>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

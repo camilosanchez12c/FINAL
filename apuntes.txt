@@ -1,0 +1,42 @@
+1 el abministrador se encargar de aceptar a la empresa y operador 
+2 los documetnos tienen una vigencia si se vence un documento se enviara una alerta de negacoin y una vez que vuelva
+corregir lo de vigencia del documento volvera el tema de aceptacion
+
+dentro de usuario debe tner la pasarela de pago 
+cliente
+nombre 
+cedula
+direccion 
+contacto 
+recorrido
+
+empresa
+camara y comercio 
+rut 
+certificado de habilitacion 
+polizas
+plan estrategico de seguridad vial 
+
+operador
+nombre
+cedula
+empresa vinculada
+placa del vehiculo 
+documentos a pedir
+soat
+tecno mecanica
+polizas
+arl
+
+se menciona el tema de vencimiento documento a vencer esto no mas para empresa y operador 
+para la parte del vehiculo la paersona debe subir al menos 4 imaganes del vehiculo 
+
+
+administrador usuario y clave: 
+Email: admin@ten.com
+Contraseña: Admin123*
+Tab: *Admin*
+
+
+
+ 

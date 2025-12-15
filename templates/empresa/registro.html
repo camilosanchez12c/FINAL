@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro Empresa - TEN Transportes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; min-height: 100vh; display: flex; flex-direction: column; }
+        .header { background-color: #1a3a4a; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .header img { height: 45px; }
+        .header a.home-link { color: white; text-decoration: none; font-weight: 500; }
+        .header a.home-link:hover { color: #f5a623; }
+        
+        .main-content {
+            flex: 1;
+            background: linear-gradient(rgba(0,50,70,0.7), rgba(0,50,70,0.7)),
+                        url('/static/images/login.jpg') center/cover no-repeat;
+            display: flex; align-items: center; justify-content: center; padding: 40px 20px;
+        }
+        
+        .registro-card {
+            background: white; border-radius: 20px; box-shadow: 0 15px 50px rgba(0,0,0,0.25);
+            max-width: 750px; width: 100%; padding: 45px 40px;
+        }
+        
+        .registro-title {
+            font-family: 'Playfair Display', serif; font-style: italic; font-size: 2rem;
+            color: #1a3a4a; text-align: center; margin-bottom: 10px;
+        }
+        .registro-subtitle { text-align: center; color: #6b7c85; font-size: 14px; margin-bottom: 30px; }
+        
+        .section-title {
+            font-size: 14px; font-weight: 600; color: #1a3a4a;
+            margin-bottom: 15px; padding-bottom: 8px; border-bottom: 2px solid #f5a623; margin-top: 25px;
+        }
+        .section-title:first-of-type { margin-top: 0; }
+        
+        .form-row { display: flex; gap: 15px; }
+        .form-group { flex: 1; margin-bottom: 15px; position: relative; }
+        .form-label { font-size: 13px; font-weight: 500; color: #4a5568; margin-bottom: 5px; display: block; }
+        
+        .form-input, .form-select {
+            width: 100%; padding: 12px 15px; border: 2px solid transparent; border-radius: 10px;
+            background-color: #e8eef2; font-size: 14px; font-family: 'Inter', sans-serif;
+            color: #2d3748; transition: all 0.3s;
+        }
+        .form-input::placeholder { color: #8896a1; }
+        .form-input:focus, .form-select:focus { outline: none; background-color: #dce5eb; border-color: #f5a623; }
+        .form-input.is-valid, .form-select.is-valid { border-color: #10b981; background-color: #ecfdf5; }
+        .form-input.is-invalid, .form-select.is-invalid { border-color: #ef4444; background-color: #fef2f2; }
+        
+        .error-message { color: #ef4444; font-size: 11px; margin-top: 4px; display: none; }
+        .error-message.show { display: block; }
+        
+        .success-indicator { position: absolute; right: 12px; top: 35px; color: #10b981; font-weight: bold; display: none; }
+        .success-indicator.show { display: block; }
+        
+        /* Estilos para subir documentos */
+        .documento-group { margin-bottom: 20px; }
+        .documento-label { font-size: 13px; font-weight: 600; color: #1a3a4a; margin-bottom: 8px; display: block; }
+        .documento-row { display: flex; gap: 10px; align-items: flex-start; }
+        .documento-row .form-group { margin-bottom: 0; }
+        
+        .file-input-wrapper {
+            position: relative; overflow: hidden; display: inline-block; width: 100%;
+        }
+        .file-input-wrapper input[type=file] {
+            font-size: 100px; position: absolute; left: 0; top: 0; opacity: 0; cursor: pointer;
+        }
+        .file-btn {
+            display: flex; align-items: center; gap: 8px; padding: 12px 15px;
+            background-color: #e8eef2; border: 2px dashed #c5d1d8; border-radius: 10px;
+            color: #6b7c85; font-size: 13px; cursor: pointer; transition: all 0.3s;
+        }
+        .file-btn:hover { border-color: #f5a623; background-color: #fef9f0; }
+        .file-btn.has-file { border-color: #10b981; background-color: #ecfdf5; color: #065f46; border-style: solid; }
+        .file-name { font-size: 12px; color: #10b981; margin-top: 5px; display: none; }
+        .file-name.show { display: block; }
+        
+        .btn-registro {
+            width: 100%; max-width: 300px; margin: 25px auto 0; display: block; padding: 14px;
+            background: linear-gradient(135deg, #f5a623 0%, #e8943d 100%); border: none; border-radius: 30px;
+            color: white; font-size: 14px; font-weight: 600; letter-spacing: 1.5px; cursor: pointer; transition: all 0.3s;
+        }
+        .btn-registro:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(245, 166, 35, 0.4); }
+        
+        .alert-info {
+            background-color: #e0f2fe; border: 1px solid #7dd3fc; color: #0369a1;
+            padding: 12px 15px; border-radius: 10px; margin-top: 20px; font-size: 13px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .alert-warning {
+            background-color: #fef3c7; border: 1px solid #fcd34d; color: #92400e;
+            padding: 10px 15px; border-radius: 8px; margin-top: 10px; font-size: 12px;
+        }
+        .alert-error { background-color: #fee2e2; border: 1px solid #fecaca; color: #dc2626; padding: 12px 15px; border-radius: 10px; margin-bottom: 20px; font-size: 14px; }
+        
+        .links-section { text-align: center; margin-top: 25px; }
+        .link-login { color: #1a3a4a; font-size: 14px; }
+        .link-login a { color: #f5a623; text-decoration: none; font-weight: 600; }
+        .link-login a:hover { text-decoration: underline; }
+        
+        .footer { background-color: #1a3a4a; padding: 20px; text-align: center; }
+        .footer a { color: white; text-decoration: none; margin: 0 20px; font-size: 14px; }
+        .footer a:hover { text-decoration: underline; }
+        
+        @media (max-width: 600px) { .form-row, .documento-row { flex-direction: column; gap: 0; } .registro-card { padding: 35px 25px; } }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <a href="{% url 'core:inicio' %}"><img src="/static/images/logo.png" alt="TEN Transportes"></a>
+        <a href="{% url 'core:inicio' %}" class="home-link">Home</a>
+    </header>
+    
+    <main class="main-content">
+        <div class="registro-card">
+            <h1 class="registro-title">Solicitud Registro de Empresa</h1>
+            <p class="registro-subtitle">Registra tu empresa para ofrecer servicios de transporte</p>
+            
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert-error">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+            
+            <form method="POST" id="registroEmpresaForm" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+                
+                <!-- Datos del Representante -->
+                <h3 class="section-title">Datos del Representante</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Nombre completo *</label>
+                        <input type="text" name="nombre" id="nombre" class="form-input" placeholder="Nombre del representante" required>
+                        <span class="success-indicator" id="nombreCheck">✓</span>
+                        <p class="error-message" id="nombreError"></p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Correo electrónico *</label>
+                        <input type="email" name="email" id="email" class="form-input" placeholder="correo@empresa.com" required>
+                        <span class="success-indicator" id="emailCheck">✓</span>
+                        <p class="error-message" id="emailError"></p>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Teléfono *</label>
+                        <input type="tel" name="telefono" id="telefono" class="form-input" placeholder="3001234567" required>
+                        <span class="success-indicator" id="telefonoCheck">✓</span>
+                        <p class="error-message" id="telefonoError"></p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Contraseña *</label>
+                        <input type="password" name="password" id="password" class="form-input" placeholder="Mínimo 8 caracteres" required>
+                        <span class="success-indicator" id="passwordCheck">✓</span>
+                        <p class="error-message" id="passwordError"></p>
+                    </div>
+                </div>
+                
+                <!-- Datos de la Empresa -->
+                <h3 class="section-title">Datos de la Empresa</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">NIT *</label>
+                        <input type="text" name="nit" id="nit" class="form-input" placeholder="Ej: 900123456-1" required>
+                        <span class="success-indicator" id="nitCheck">✓</span>
+                        <p class="error-message" id="nitError"></p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Razón Social *</label>
+                        <input type="text" name="razon_social" id="razon_social" class="form-input" placeholder="Nombre legal de la empresa" required>
+                        <span class="success-indicator" id="razon_socialCheck">✓</span>
+                        <p class="error-message" id="razon_socialError"></p>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Nombre Comercial</label>
+                        <input type="text" name="nombre_comercial" id="nombre_comercial" class="form-input" placeholder="Nombre público (opcional)">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Representante Legal *</label>
+                        <input type="text" name="representante_legal" id="representante_legal" class="form-input" placeholder="Nombre del representante legal" required>
+                        <span class="success-indicator" id="representante_legalCheck">✓</span>
+                        <p class="error-message" id="representante_legalError"></p>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Dirección *</label>
+                        <input type="text" name="direccion" id="direccion" class="form-input" placeholder="Dirección de la empresa" required>
+                        <span class="success-indicator" id="direccionCheck">✓</span>
+                        <p class="error-message" id="direccionError"></p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Ciudad *</label>
+                        <input type="text" name="ciudad" id="ciudad" class="form-input" placeholder="Ciudad" required>
+                        <span class="success-indicator" id="ciudadCheck">✓</span>
+                        <p class="error-message" id="ciudadError"></p>
+                    </div>
+                </div>
+                
+                <!-- Documentos de la Empresa -->
+                <h3 class="section-title">Documentos de la Empresa</h3>
+                <p class="alert-warning">Los documentos tienen vigencia. Si alguno se vence, tu cuenta será suspendida hasta actualizar el documento.</p>
+                
+                <!-- Cámara de Comercio -->
+                <div class="documento-group">
+                    <label class="documento-label">Cámara de Comercio *</label>
+                    <div class="documento-row">
+                        <div class="form-group" style="flex: 2;">
+                            <div class="file-input-wrapper">
+                                <div class="file-btn" id="camara_comercio_btn">
+                                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                    Subir documento (PDF)
+                                </div>
+                                <input type="file" name="camara_comercio" id="camara_comercio" accept=".pdf" required>
+                            </div>
+                            <p class="file-name" id="camara_comercio_name"></p>
+                            <p class="error-message" id="camara_comercioError"></p>
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label class="form-label">Vencimiento *</label>
+                            <input type="date" name="camara_comercio_vencimiento" id="camara_comercio_vencimiento" class="form-input" required>
+                            <p class="error-message" id="camara_comercio_vencimientoError"></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- RUT -->
+                <div class="documento-group">
+                    <label class="documento-label">RUT *</label>
+                    <div class="documento-row">
+                        <div class="form-group" style="flex: 2;">
+                            <div class="file-input-wrapper">
+                                <div class="file-btn" id="rut_btn">
+                                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                    Subir documento (PDF)
+                                </div>
+                                <input type="file" name="rut" id="rut" accept=".pdf" required>
+                            </div>
+                            <p class="file-name" id="rut_name"></p>
+                            <p class="error-message" id="rutError"></p>
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label class="form-label">Vencimiento *</label>
+                            <input type="date" name="rut_vencimiento" id="rut_vencimiento" class="form-input" required>
+                            <p class="error-message" id="rut_vencimientoError"></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Certificado de Habilitación -->
+                <div class="documento-group">
+                    <label class="documento-label">Certificado de Habilitación *</label>
+                    <div class="documento-row">
+                        <div class="form-group" style="flex: 2;">
+                            <div class="file-input-wrapper">
+                                <div class="file-btn" id="certificado_habilitacion_btn">
+                                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                    Subir documento (PDF)
+                                </div>
+                                <input type="file" name="certificado_habilitacion" id="certificado_habilitacion" accept=".pdf" required>
+                            </div>
+                            <p class="file-name" id="certificado_habilitacion_name"></p>
+                            <p class="error-message" id="certificado_habilitacionError"></p>
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label class="form-label">Vencimiento *</label>
+                            <input type="date" name="certificado_habilitacion_vencimiento" id="certificado_habilitacion_vencimiento" class="form-input" required>
+                            <p class="error-message" id="certificado_habilitacion_vencimientoError"></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Pólizas -->
+                <div class="documento-group">
+                    <label class="documento-label">Pólizas *</label>
+                    <div class="documento-row">
+                        <div class="form-group" style="flex: 2;">
+                            <div class="file-input-wrapper">
+                                <div class="file-btn" id="polizas_btn">
+                                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                    Subir documento (PDF)
+                                </div>
+                                <input type="file" name="polizas" id="polizas" accept=".pdf" required>
+                            </div>
+                            <p class="file-name" id="polizas_name"></p>
+                            <p class="error-message" id="polizasError"></p>
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label class="form-label">Vencimiento *</label>
+                            <input type="date" name="polizas_vencimiento" id="polizas_vencimiento" class="form-input" required>
+                            <p class="error-message" id="polizas_vencimientoError"></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Plan Estratégico de Seguridad Vial -->
+                <div class="documento-group">
+                    <label class="documento-label">Plan Estratégico de Seguridad Vial (PESV) *</label>
+                    <div class="documento-row">
+                        <div class="form-group" style="flex: 2;">
+                            <div class="file-input-wrapper">
+                                <div class="file-btn" id="pesv_btn">
+                                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                    Subir documento (PDF)
+                                </div>
+                                <input type="file" name="pesv" id="pesv" accept=".pdf" required>
+                            </div>
+                            <p class="file-name" id="pesv_name"></p>
+                            <p class="error-message" id="pesvError"></p>
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label class="form-label">Vencimiento *</label>
+                            <input type="date" name="pesv_vencimiento" id="pesv_vencimiento" class="form-input" required>
+                            <p class="error-message" id="pesv_vencimientoError"></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert-info">
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+                    Tu empresa será validada por un administrador antes de poder operar en la plataforma.
+                </div>
+                
+                <button type="submit" class="btn-registro">REGISTRAR EMPRESA</button>
+            </form>
+            
+            <div class="links-section">
+                <p class="link-login">¿Ya tienes cuenta? <a href="{% url 'usuarios:login' %}?rol=empresa">Inicia sesión</a></p>
+            </div>
+        </div>
+    </main>
+    
+    <footer class="footer">
+        <a href="#">Privacidad</a>
+        <a href="#">Términos</a>
+    </footer>
+    
+    <script>
+        const validators = {
+            nombre: { validate: v => v.trim().length >= 3, message: 'Mínimo 3 caracteres' },
+            email: { validate: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), message: 'Correo inválido' },
+            telefono: { validate: v => /^[0-9]{7,15}$/.test(v.replace(/\s/g, '')), message: 'Teléfono inválido' },
+            password: { validate: v => v.length >= 8, message: 'Mínimo 8 caracteres' },
+            nit: { validate: v => /^[0-9]{6,12}(-[0-9])?$/.test(v.replace(/\s/g, '')), message: 'NIT inválido (Ej: 900123456-1)' },
+            razon_social: { validate: v => v.trim().length >= 3, message: 'Mínimo 3 caracteres' },
+            representante_legal: { validate: v => v.trim().length >= 3, message: 'Mínimo 3 caracteres' },
+            direccion: { validate: v => v.trim().length >= 5, message: 'Dirección muy corta' },
+            ciudad: { validate: v => v.trim().length >= 2, message: 'Ciudad inválida' }
+        };
+        
+        // Validación de fechas de vencimiento (debe ser futura)
+        const fechaValidators = ['camara_comercio_vencimiento', 'rut_vencimiento', 'certificado_habilitacion_vencimiento', 'polizas_vencimiento', 'pesv_vencimiento'];
+        fechaValidators.forEach(id => {
+            validators[id] = { 
+                validate: v => { const f = new Date(v); return f > new Date(); }, 
+                message: 'La fecha debe ser futura' 
+            };
+        });
+        
+        function validateField(fieldId) {
+            const field = document.getElementById(fieldId);
+            if (!field) return true;
+            const value = field.value;
+            const validator = validators[fieldId];
+            const errorEl = document.getElementById(fieldId + 'Error');
+            const checkEl = document.getElementById(fieldId + 'Check');
+            if (!validator) return true;
+            
+            if (value === '') {
+                field.classList.remove('is-valid', 'is-invalid');
+                if (errorEl) errorEl.classList.remove('show');
+                if (checkEl) checkEl.classList.remove('show');
+                return null;
+            }
+            
+            if (validator.validate(value)) {
+                field.classList.remove('is-invalid'); field.classList.add('is-valid');
+                if (errorEl) errorEl.classList.remove('show');
+                if (checkEl) checkEl.classList.add('show');
+                return true;
+            } else {
+                field.classList.remove('is-valid'); field.classList.add('is-invalid');
+                if (errorEl) { errorEl.textContent = validator.message; errorEl.classList.add('show'); }
+                if (checkEl) checkEl.classList.remove('show');
+                return false;
+            }
+        }
+        
+        // Listeners para campos de texto
+        Object.keys(validators).forEach(fieldId => {
+            const field = document.getElementById(fieldId);
+            if (field) {
+                field.addEventListener('input', () => validateField(fieldId));
+                field.addEventListener('blur', () => validateField(fieldId));
+                field.addEventListener('change', () => validateField(fieldId));
+            }
+        });
+        
+        // Listeners para archivos
+        const fileInputs = ['camara_comercio', 'rut', 'certificado_habilitacion', 'polizas', 'pesv'];
+        fileInputs.forEach(id => {
+            const input = document.getElementById(id);
+            const btn = document.getElementById(id + '_btn');
+            const nameEl = document.getElementById(id + '_name');
+            
+            if (input && btn) {
+                input.addEventListener('change', function() {
+                    if (this.files.length > 0) {
+                        btn.classList.add('has-file');
+                        btn.innerHTML = '<svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Documento cargado';
+                        if (nameEl) {
+                            nameEl.textContent = this.files[0].name;
+                            nameEl.classList.add('show');
+                        }
+                    } else {
+                        btn.classList.remove('has-file');
+                        btn.innerHTML = '<svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg> Subir documento (PDF)';
+                        if (nameEl) nameEl.classList.remove('show');
+                    }
+                });
+            }
+        });
+        
+        // Validación al enviar
+        document.getElementById('registroEmpresaForm').addEventListener('submit', function(e) {
+            let isValid = true;
+            const textFields = ['nombre', 'email', 'telefono', 'password', 'nit', 'razon_social', 'representante_legal', 'direccion', 'ciudad'];
+            
+            textFields.forEach(fieldId => {
+                const result = validateField(fieldId);
+                if (result === false || result === null) isValid = false;
+            });
+            
+            // Validar archivos
+            fileInputs.forEach(id => {
+                const input = document.getElementById(id);
+                const errorEl = document.getElementById(id + 'Error');
+                if (input && input.files.length === 0) {
+                    if (errorEl) { errorEl.textContent = 'Este documento es requerido'; errorEl.classList.add('show'); }
+                    isValid = false;
+                }
+            });
+            
+            // Validar fechas de vencimiento
+            fechaValidators.forEach(id => {
+                const result = validateField(id);
+                if (result === false || result === null) isValid = false;
+            });
+            
+            if (!isValid) {
+                e.preventDefault();
+                const firstError = document.querySelector('.form-input.is-invalid, .error-message.show');
+                if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+    </script>
+</body>
+</html>

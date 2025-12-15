@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - TEN Transportes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Header */
+        .header {
+            background-color: #1a3a4a;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header .logo img {
+            height: 50px;
+        }
+        
+        .header .nav-link {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .header .nav-link:hover {
+            color: #f5a623;
+        }
+        
+        /* Main Login Area */
+        .login-main {
+            flex: 1;
+            background: linear-gradient(rgba(26, 58, 74, 0.6), rgba(26, 58, 74, 0.6)),
+                        url('/static/images/login-bg.jpg');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+        
+        /* Login Card */
+        .login-card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            max-width: 480px;
+            width: 100%;
+            padding: 50px 45px;
+        }
+        
+        .login-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.2rem;
+    color: #1a3a4a;
+    text-align: center;
+    margin-bottom: 30px;
+    font-weight: 700;
+}
+        
+        /* Tabs */
+        .tab-roles {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 30px;
+            flex-wrap: nowrap;
+        }
+        
+        .tab-roles .tab-btn {
+            padding: 8px 16px;
+            border: 2px solid transparent;
+            border-radius: 25px;
+            background: transparent;
+            color: #7a8a94;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        
+        .tab-roles .tab-btn:hover {
+            color: #f5a623;
+            border-color: rgba(245, 166, 35, 0.3);
+        }
+        
+        .tab-roles .tab-btn.active {
+            border-color: #f5a623;
+            color: #f5a623;
+        }
+        
+        /* Form Inputs */
+        .form-input {
+            width: 100%;
+            padding: 16px 20px;
+            border: none;
+            border-radius: 10px;
+            background-color: #e8eef2;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            color: #333;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+        
+        .form-input::placeholder {
+            color: #8896a1;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            background-color: #dce5eb;
+            box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.2);
+        }
+        
+        .form-input.is-valid {
+            border: 2px solid #10b981;
+            background-color: #ecfdf5;
+        }
+        
+        .form-input.is-invalid {
+            border: 2px solid #ef4444;
+            background-color: #fef2f2;
+        }
+        
+        /* Remember Checkbox */
+        .remember-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 25px;
+            color: #6b7c85;
+            font-size: 14px;
+        }
+        
+        .remember-row input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #f5a623;
+            cursor: pointer;
+        }
+        
+        /* Submit Button */
+        .btn-login {
+            width: 100%;
+            max-width: 200px;
+            margin: 0 auto;
+            display: block;
+            padding: 14px 40px;
+            background: linear-gradient(135deg, #f5a623 0%, #e8943d 100%);
+            border: none;
+            border-radius: 30px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(245, 166, 35, 0.4);
+        }
+        
+        /* Links Section */
+        .links-section {
+            text-align: center;
+            margin-top: 25px;
+        }
+        
+        .link-forgot {
+            color: #1a3a4a;
+            text-decoration: underline;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        
+        .link-forgot input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+        }
+        
+        .link-forgot:hover {
+            color: #f5a623;
+        }
+        
+        .link-register-container {
+            margin-top: 10px;
+        }
+        
+        .link-register-container span {
+            color: #6b7c85;
+            font-size: 14px;
+        }
+        
+        .link-register {
+            color: #f5a623;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .link-register:hover {
+            text-decoration: underline;
+        }
+        
+        /* Footer */
+        .footer {
+            background-color: #1a3a4a;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .footer a {
+            color: white;
+            text-decoration: none;
+            margin: 0 25px;
+            font-size: 14px;
+        }
+        
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Alerts */
+        .alert-error {
+            background-color: #fee2e2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            text-align: center;
+        }
+        
+        .alert-success {
+            background-color: #d1fae5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            text-align: center;
+        }
+        
+        .registro-info {
+            background-color: #f0f9ff;
+            border: 1px solid #bae6fd;
+            color: #0369a1;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 13px;
+            text-align: center;
+            display: none;
+        }
+        
+        .registro-info.show {
+            display: block;
+        }
+        
+        /* Responsive */
+        @media (max-width: 500px) {
+            .login-card {
+                padding: 40px 25px;
+            }
+            
+            .tab-roles {
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+            
+            .tab-roles .tab-btn {
+                padding: 6px 12px;
+                font-size: 13px;
+            }
+            
+            .header {
+                padding: 15px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <a href="{% url 'core:inicio' %}">
+                <img src="/static/img/logo.png" alt="TEN Transportes">
+            </a>
+        </div>
+        <a href="{% url 'core:inicio' %}" class="nav-link">Home</a>
+    </header>
+
+    <!-- Main Content -->
+    <main class="login-main">
+        <div class="login-card">
+            <h1 class="login-title">Inicia Sesión</h1>
+            
+            <!-- Tabs -->
+            <div class="tab-roles">
+                <button type="button" class="tab-btn {% if not rol_tab or rol_tab == 'cliente' %}active{% endif %}" 
+                        data-rol="cliente" onclick="setRol('cliente')">Cliente</button>
+                <button type="button" class="tab-btn {% if rol_tab == 'empresa' %}active{% endif %}" 
+                        data-rol="empresa" onclick="setRol('empresa')">Empresa</button>
+                <button type="button" class="tab-btn {% if rol_tab == 'operador' %}active{% endif %}" 
+                        data-rol="operador" onclick="setRol('operador')">Operador</button>
+                <button type="button" class="tab-btn {% if rol_tab == 'administrador' %}active{% endif %}" 
+                        data-rol="administrador" onclick="setRol('administrador')">Administrador</button>
+            </div>
+            
+            {% if error %}
+                <div class="alert-error">{{ error }}</div>
+            {% endif %}
+            
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="{% if message.tags == 'success' %}alert-success{% else %}alert-error{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+            
+            <!-- Form -->
+            <form method="POST" action="{% url 'usuarios:login' %}" id="loginForm">
+                {% csrf_token %}
+                <input type="hidden" name="rol_tab" id="rol_tab" value="{{ rol_tab|default:'cliente' }}">
+                
+                <input type="email" name="email" id="email" class="form-input" 
+                       placeholder="Email" required
+                       value="{{ email|default:'' }}">
+                
+                <input type="password" name="password" id="password" class="form-input" 
+                       placeholder="Contraseña" required>
+                
+                <div class="remember-row">
+                    <input type="checkbox" name="recordarme" id="recordarme">
+                    <label for="recordarme">Recordarme</label>
+                </div>
+                
+                <button type="submit" class="btn-login">INGRESAR</button>
+            </form>
+            
+            <div class="links-section">
+                <a href="{% url 'usuarios:recuperar_password' %}" class="link-forgot">
+                    <input type="checkbox" disabled> ¿Olvidaste tu <u>contraseña</u>?
+                </a>
+                
+                <div class="link-register-container">
+                    <span>¿No tienes cuenta?</span>
+                    <a href="#" id="linkRegistro" class="link-register">Regístrate aquí</a>
+                </div>
+                
+                <div class="registro-info" id="registroInfo"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <a href="#">Privacidad</a>
+        <a href="#">Términos</a>
+    </footer>
+
+    <script>
+        const registroUrls = {
+            'cliente': "{% url 'usuarios:registro_cliente' %}",
+            'empresa': "{% url 'usuarios:registro_empresa' %}",
+            'operador': "{% url 'usuarios:registro_operador' %}",
+            'administrador': null
+        };
+        
+        const registroMensajes = {
+            'cliente': '',
+            'empresa': 'Registra tu empresa para ofrecer servicios de transporte',
+            'operador': 'Regístrate como conductor/operador de transporte',
+            'administrador': 'Los administradores son creados únicamente por el sistema'
+        };
+        
+        function setRol(rol) {
+            document.getElementById('rol_tab').value = rol;
+            
+            document.querySelectorAll('.tab-btn').forEach(function(btn) {
+                btn.classList.remove('active');
+                if (btn.dataset.rol === rol) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            const linkRegistro = document.getElementById('linkRegistro');
+            const registroInfo = document.getElementById('registroInfo');
+            
+            if (rol === 'administrador') {
+                linkRegistro.style.display = 'none';
+                registroInfo.textContent = registroMensajes[rol];
+                registroInfo.classList.add('show');
+            } else {
+                linkRegistro.style.display = 'inline';
+                linkRegistro.href = registroUrls[rol];
+                
+                if (registroMensajes[rol]) {
+                    registroInfo.textContent = registroMensajes[rol];
+                    registroInfo.classList.add('show');
+                } else {
+                    registroInfo.classList.remove('show');
+                }
+            }
+        }
+        
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        
+        emailInput.addEventListener('input', function() {
+            const email = this.value.trim();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            if (email === '') {
+                this.classList.remove('is-valid', 'is-invalid');
+            } else if (emailRegex.test(email)) {
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+            } else {
+                this.classList.remove('is-valid');
+                this.classList.add('is-invalid');
+            }
+        });
+        
+        passwordInput.addEventListener('input', function() {
+            const password = this.value;
+            
+            if (password === '') {
+                this.classList.remove('is-valid', 'is-invalid');
+            } else if (password.length >= 6) {
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+            } else {
+                this.classList.remove('is-valid');
+                this.classList.add('is-invalid');
+            }
+        });
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const rolActual = document.getElementById('rol_tab').value || 'cliente';
+            setRol(rolActual);
+        });
+    </script>
+</body>
+</html>

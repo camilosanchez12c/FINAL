@@ -1,0 +1,16 @@
+from usuarios.models import Usuario, Rol
+from django.contrib.auth.hashers import make_password
+
+rol_admin = Rol.objects.get(nombre='administrador')
+
+admin = Usuario(
+    nombre='Nuevo Admin',
+    email='nuevoadmin@ten.com',
+    telefono='3000000000',
+    rol=rol_admin,
+    is_active=True
+)
+admin.password = make_password('Admin123*')
+admin.save()
+
+print("Admin creado!")

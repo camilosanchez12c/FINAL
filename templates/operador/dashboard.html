@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard Operador - TEN Transportes{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="mb-4" style="color: #1a3a4a;">Panel de Operador</h2>
+    
+    {% if not operador_autorizado %}
+        <div class="alert alert-warning">
+            <i class="fas fa-clock"></i> Tu perfil está <strong>pendiente de autorización</strong>.
+        </div>
+    {% else %}
+        <div class="alert alert-success">
+            <i class="fas fa-check-circle"></i> Estás <strong>autorizado</strong> para operar.
+        </div>
+    {% endif %}
+    
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card card-custom h-100">
+                <div class="card-body text-center p-4">
+                    <i class="fas fa-road fa-3x mb-3" style="color: #f5a623;"></i>
+                    <h5>Mis Viajes</h5>
+                    <p class="text-muted">Ver servicios asignados.</p>
+                    <a href="#" class="btn" style="background: #f5a623; color: white;">Ver Viajes</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-custom h-100">
+                <div class="card-body text-center p-4">
+                    <i class="fas fa-id-card fa-3x mb-3" style="color: #f5a623;"></i>
+                    <h5>Mi Licencia</h5>
+                    <p class="text-muted">Información de tu licencia.</p>
+                    <a href="#" class="btn btn-outline-secondary">Ver Detalles</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-custom h-100">
+                <div class="card-body text-center p-4">
+                    <i class="fas fa-history fa-3x mb-3" style="color: #f5a623;"></i>
+                    <h5>Historial</h5>
+                    <p class="text-muted">Servicios completados.</p>
+                    <a href="#" class="btn btn-outline-secondary">Ver Historial</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

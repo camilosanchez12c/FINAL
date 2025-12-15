@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TEN Transportes - Formaliza tu Transporte Especial</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background-color: #f5f7fa;
+        }
+        
+        /* Header */
+        .header {
+            background-color: #1a3a4a;
+            padding: 15px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+        
+        .logo img {
+            height: 50px;
+        }
+        
+        .header-nav {
+            display: flex;
+            gap: 35px;
+            align-items: center;
+        }
+        
+        .header-nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+        
+        .header-nav a:hover,
+        .header-nav a.active {
+            color: #f5a623;
+            text-decoration: underline;
+        }
+        
+        .btn-ingresar {
+            background-color: transparent;
+            color: white;
+            padding: 10px 25px;
+            border: 2px solid white;
+            border-radius: 5px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        
+        .btn-ingresar:hover {
+            background-color: white;
+            color: #1a3a4a;
+        }
+        
+        /* Hero Section */
+        .hero {
+            min-height: 85vh;
+            background: linear-gradient(rgba(26, 58, 74, 0.75), rgba(26, 58, 74, 0.75)), 
+                        url('/static/img/hero.jpg');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            padding: 120px 50px 60px;
+            margin-top: 80px;
+        }
+        
+        .hero-content {
+            max-width: 650px;
+        }
+        
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+        
+        .hero p {
+            font-size: 1.1rem;
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 35px;
+            line-height: 1.6;
+        }
+        
+        .hero-buttons {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-hero-primary {
+            background-color: #f5a623;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s;
+            border: none;
+        }
+        
+        .btn-hero-primary:hover {
+            background-color: #e6951a;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(245, 166, 35, 0.4);
+            color: white;
+        }
+        
+        .btn-hero-secondary {
+            background-color: #f5a623;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s;
+        }
+        
+        .btn-hero-secondary:hover {
+            background-color: #e6951a;
+            color: white;
+        }
+        
+        /* Por qué elegir sección */
+        .features-section {
+            padding: 70px 50px;
+            background-color: #f5f7fa;
+        }
+        
+        .features-section h2 {
+            font-size: 1.8rem;
+            color: #1a3a4a;
+            margin-bottom: 40px;
+            font-weight: 600;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+        
+        .feature-card {
+            background: white;
+            border-radius: 15px;
+            padding: 35px 25px;
+            text-align: center;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+        }
+        
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #f5a623 0%, #e8943d 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+        
+        .feature-icon i {
+            font-size: 28px;
+            color: white;
+        }
+        
+        .feature-card h3 {
+            font-size: 1.1rem;
+            color: #1a3a4a;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .feature-card p {
+            color: #6b7c85;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        /* Pasos sección */
+        .steps-section {
+            padding: 50px;
+            background-color: white;
+        }
+        
+        .steps-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .steps-title {
+            font-size: 1.3rem;
+            color: #1a3a4a;
+            font-weight: 600;
+            margin-right: 20px;
+        }
+        
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .step-number {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #1a3a4a 0%, #2d5a6a 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        
+        .step-text {
+            color: #6b7c85;
+            font-size: 0.95rem;
+        }
+        
+        /* CTA Empresas */
+        .cta-empresas {
+            background-color: #f0f4f7;
+            padding: 30px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .cta-empresas p {
+            font-size: 1.1rem;
+            color: #1a3a4a;
+            font-weight: 500;
+            margin: 0;
+        }
+        
+        .social-icons {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .social-icons a {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .social-icons a.facebook {
+            background-color: #1877f2;
+            color: white;
+        }
+        
+        .social-icons a.twitter {
+            background-color: #f5a623;
+            color: white;
+        }
+        
+        .social-icons a.linkedin {
+            background-color: #0077b5;
+            color: white;
+        }
+        
+        .social-icons a:hover {
+            transform: scale(1.1);
+        }
+        
+        /* Footer */
+        .footer {
+            background-color: #1a3a4a;
+            color: white;
+            padding: 40px 50px 20px;
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+        
+        .footer-section h4 {
+            color: white;
+            margin-bottom: 15px;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        
+        .footer-section a {
+            color: #a0b0b8;
+            font-size: 0.9rem;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 8px;
+            transition: color 0.3s;
+        }
+        
+        .footer-section a:hover {
+            color: #f5a623;
+            text-decoration: underline;
+        }
+        
+        .btn-empresas {
+            background-color: #f5a623;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s;
+        }
+        
+        .btn-empresas:hover {
+            background-color: #e6951a;
+            color: white;
+        }
+        
+        .footer-bottom {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 15px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .footer-social a {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .footer-social a.twitter { background-color: #1da1f2; }
+        .footer-social a.youtube { background-color: #ff0000; }
+        .footer-social a.facebook { background-color: #1877f2; }
+        
+        .footer-social a:hover {
+            transform: scale(1.1);
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                padding: 15px 20px;
+            }
+            
+            .header-nav {
+                display: none;
+            }
+            
+            .hero {
+                padding: 100px 20px 40px;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .features-section,
+            .steps-section,
+            .cta-empresas,
+            .footer {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .steps-container {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <a href="{% url 'core:inicio' %}">
+                <img src="/static/img/logo.png" alt="TEN Transportes">
+            </a>
+        </div>
+        <nav class="header-nav">
+            <a href="#" class="active">Inicio</a>
+            <a href="#como-funciona">Cómo Funciona</a>
+            <a href="#para-empresas">Para Empresas</a>
+            <a href="#faq">Preguntas Frecuentes</a>
+            <a href="{% url 'usuarios:login' %}" class="btn-ingresar">INGRESAR</a>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Formaliza y Centraliza tu Transporte Especial en Colombia</h1>
+            <p>La plataforma digital que conecta clientes con empresas validadas, garantizando legalidad y cumplimiento normativo.</p>
+            <div class="hero-buttons">
+                <a href="{% url 'usuarios:registro_cliente' %}" class="btn-hero-primary">Solicitar mi servicio ahora</a>
+                <a href="{% url 'usuarios:registro_empresa' %}" class="btn-hero-secondary">Regístrate como empresa</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Por qué elegir TEN -->
+    <section class="features-section" id="como-funciona">
+        <h2>¿Por qué elegir TEN Transportes?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3>Cumplimiento Normativo</h3>
+                <p>Todas las empresas cumplen con la normatividad vigente del transporte especial.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-globe"></i>
+                </div>
+                <h3>Trazabilidad Total</h3>
+                <p>Seguimiento en tiempo real de todos tus servicios contratados.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-folder-open"></i>
+                </div>
+                <h3>Gestión Centralizada</h3>
+                <p>Administra todos tus contratos y documentos en un solo lugar.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pasos -->
+    <section class="steps-section">
+        <div class="steps-container">
+            <span class="steps-title">Tu viaje en 4 sencillos pasos.</span>
+            <div class="step-item">
+                <div class="step-number">1</div>
+                <span class="step-text">Solicita</span>
+            </div>
+            <div class="step-item">
+                <div class="step-number">2</div>
+                <span class="step-text">Compara</span>
+            </div>
+            <div class="step-item">
+                <div class="step-number">3</div>
+                <span class="step-text">Contrata</span>
+            </div>
+            <div class="step-item">
+                <div class="step-number">4</div>
+                <span class="step-text">Viaja</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Empresas -->
+    <section class="cta-empresas" id="para-empresas">
+        <p>¿Eres una Empresa de Transporte Especial?</p>
+        <div class="social-icons">
+            <a href="#" class="facebook"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" class="twitter"><i class="fab fa-twitter"></i></a>
+            <a href="#" class="linkedin"><i class="fab fa-linkedin-in"></i></a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>Información Legal</h4>
+                <a href="#">Términos y Condiciones</a>
+            </div>
+            <div class="footer-section">
+                <h4>Contacto</h4>
+                <a href="#">Términos y Condiciones</a>
+            </div>
+            <div class="footer-section">
+                <h4>Contacto</h4>
+                <a href="#">Política de Privacidad</a>
+            </div>
+            <div class="footer-section">
+                <a href="{% url 'usuarios:registro_empresa' %}" class="btn-empresas">Conoce el módulo para empresas</a>
+            </div>
+            <div class="footer-social">
+                <a href="#" class="twitter"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="youtube"><i class="fab fa-youtube"></i></a>
+                <a href="#" class="facebook"><i class="fab fa-facebook-f"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
