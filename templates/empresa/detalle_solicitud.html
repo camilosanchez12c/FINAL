@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Detalle Solicitud #{{ solicitud.id_solicitud }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto p-6">
+    <a href="{% url 'dashboard_empresa' %}" class="text-blue-600 hover:text-blue-700 mb-4 inline-block">
+        ← Volver al Dashboard
+    </a>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Detalles de la Solicitud -->
+        <div class="lg:col-span-2 bg-white rounded-lg shadow-lg p-6">
+            <h1 class="text-2xl font-bold text-gray-800 mb-4">Solicitud #{{ solicitud.id_solicitud }}</h1>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div>
+                    <h3 class="font-semibold text-gray-700 mb-2">Origen</h3>
+                    <p class="text-gray-900 font-medium">{{ solicitud.region_origen.nombre }}</p>
+                    <p class="text-gray-600">{{ solicitud.direccion_origen }}</p>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-700 mb-2">Destino</h3>
+                    <p class="text-gray-900 font-medium">{{ solicitud.region_destino.nombre }}</p>
+                    <p class="text-gray-600">{{ solicitud.direccion_destino }}</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <div>
+                    <h3 class="font-semibold text-gray-700 mb-2">Tipo de Vehículo</h3>
+                    <p class="text-gray-900">{{ solicitud.tipo_vehiculo.descripcion }}</p>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-700 mb-2">Fecha del Servicio</h3>
+                    <p class="text-gray-900">{{ solicitud.fecha_servicio|date:"d/m/Y" }}</p>
+                    {% if solicitud.hora_servicio %}
+                    <p class="text-gray-600">{{ solicitud.hora_servicio }}</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-700 mb-2">Peso Aproximado</h3>
+                    <p class="text-gray-900">{% if solicitud.peso_aproximado %}{{ solicitud.peso_aproximado }} kg{% else %}No especificado{% endif %}</p>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <h3 class="font-semibold text-gray-700 mb-2">Descripción de la Carga</h3>
+                <p class="text-gray-900">{{ solicitud.descripcion_carga }}</p>
+            </div>
+
+            {% if solicitud.observaciones %}
+            <div>
+                <h3 class="font-semibold text-gray-700 mb-2">Observaciones</h3>
+                <p class="text-gray-900">{{ solicitud.observaciones }}</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Info y Acción -->
+        <div class="bg-blue-50 rounded-lg shadow-lg p-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">Información</h2>
+            <div class="space-y-4 mb-6">
+                <div>
+                    <p class="text-sm text-gray-600">Cliente</p>
+                    <p class="font-semibold text-gray-900">{{ solicitud.cliente.nombre }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-600">Fecha de Solicitud</p>
+                    <p class="font-semibold text-gray-900">{{ solicitud.fecha_creacion|date:"d/m/Y H:i" }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-600">Cotizaciones Totales</p>
+                    <p class="text-2xl font-bold text-blue-600">{{ solicitud.cotizaciones.count }}</p>
+                </div>
+            </div>
+            
+            {% if not ya_cotizo %}
+            <a href="{% url 'enviar_cotizacion' solicitud.id_solicitud %}" class="block w-full text-center bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition font-semibold">
+                Enviar Cotización
+            </a>
+            {% else %}
+            <div class="bg-green-100 text-green-800 p-4 rounded-lg text-center">
+                <p class="font-semibold">Ya enviaste una cotización</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Otras Cotizaciones -->
+    <div class="mt-6 bg-white rounded-lg shadow-lg p-6">
+        <h2 class="text-xl font-bold text-gray-800 mb-4">Otras Cotizaciones</h2>
+        {% if otras_cotizaciones %}
+        <div class="space-y-3">
+            {% for cotizacion in otras_cotizaciones %}
+            <div class="border border-gray-200 rounded-lg p-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="font-semibold text-gray-800">{{ cotizacion.empresa.razon_social }}</p>
+                        <p class="text-sm text-gray-600">{{ cotizacion.fecha_creacion|date:"d/m/Y H:i" }}</p>
+                    </div>
+                    <p class="text-xl font-bold text-blue-600">${{ cotizacion.monto|floatformat:0 }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-gray-600">No hay otras cotizaciones aún</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

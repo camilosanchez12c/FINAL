@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Servicios Activos{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto p-6">
+    <h1 class="text-3xl font-bold text-gray-800 mb-6">Servicios Activos</h1>
+    
+    {% if operaciones %}
+    <div class="grid gap-6">
+        {% for operacion in operaciones %}
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <h3 class="text-xl font-bold text-gray-800">Operación #{{ operacion.id_operacion }}</h3>
+                    <p class="text-sm text-gray-600">Solicitud #{{ operacion.solicitud.id_solicitud }}</p>
+                </div>
+                <span class="px-4 py-2 rounded-full text-sm font-semibold
+                    {% if operacion.estado == 'asignada' %}bg-purple-100 text-purple-800
+                    {% elif operacion.estado == 'en_ruta_origen' %}bg-blue-100 text-blue-800
+                    {% elif operacion.estado == 'en_carga' %}bg-yellow-100 text-yellow-800
+                    {% elif operacion.estado == 'en_ruta_destino' %}bg-indigo-100 text-indigo-800
+                    {% elif operacion.estado == 'en_descarga' %}bg-orange-100 text-orange-800
+                    {% elif operacion.estado == 'completada' %}bg-green-100 text-green-800
+                    {% else %}bg-red-100 text-red-800{% endif %}">
+                    {{ operacion.get_estado_display }}
+                </span>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                <div>
+                    <p class="text-sm text-gray-600">Operador</p>
+                    <p class="font-semibold">{{ operacion.operador.usuario.nombre }}</p>
+                    <p class="text-xs text-gray-500">{{ operacion.operador.usuario.telefono }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-600">Vehículo</p>
+                    <p class="font-semibold">{{ operacion.vehiculo.placa }}</p>
+                    <p class="text-xs text-gray-500">{{ operacion.vehiculo.tipo_vehiculo.descripcion }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-600">Ruta</p>
+                    <p class="font-semibold">{{ operacion.solicitud.region_origen.nombre }} → {{ operacion.solicitud.region_destino.nombre }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-600">Fecha del Servicio</p>
+                    <p class="font-semibold">{{ operacion.solicitud.fecha_servicio|date:"d/m/Y" }}</p>
+                </div>
+            </div>
+            
+            <div class="flex gap-3">
+                <a href="{% url 'detalle_operacion_empresa' operacion.id_operacion %}" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition text-sm">
+                    Ver Detalles
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="bg-white rounded-lg shadow-lg p-12 text-center">
+        <svg class="mx-auto h-24 w-24 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+        </svg>
+        <h3 class="text-xl font-semibold text-gray-800 mb-2">No hay servicios activos</h3>
+        <p class="text-gray-600">Los servicios asignados aparecerán aquí</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

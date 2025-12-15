@@ -386,14 +386,18 @@
                 <div class="stat-number">{{ operadores_pendientes_count }}</div>
                 <div class="stat-label">Operadores Pendientes</div>
             </div>
-            <div class="stat-card success">
-                <div class="stat-number">{{ empresas_validadas_count }}</div>
-                <div class="stat-label">Empresas Validadas</div>
-            </div>
-            <div class="stat-card info">
-                <div class="stat-number">{{ operadores_activos_count }}</div>
-                <div class="stat-label">Operadores Autorizados</div>
-            </div>
+            <a href="{% url 'usuarios:admin_empresas_validadas' %}" style="text-decoration: none;">
+                <div class="stat-card success" style="cursor: pointer;">
+                    <div class="stat-number">{{ empresas_validadas_count }}</div>
+                    <div class="stat-label">Empresas Validadas</div>
+                </div>
+            </a>
+            <a href="{% url 'usuarios:admin_operadores_autorizados' %}" style="text-decoration: none;">
+                <div class="stat-card info" style="cursor: pointer;">
+                    <div class="stat-number">{{ operadores_activos_count }}</div>
+                    <div class="stat-label">Operadores Autorizados</div>
+                </div>
+            </a>
         </div>
         
         <!-- Empresas Pendientes -->

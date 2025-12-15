@@ -4,7 +4,7 @@ from usuarios.models import Usuario
 class Region(models.Model):
     id_region = models.AutoField(primary_key=True)
     nombre = models.CharField(max_length=100)
-    descripcion = models.TextField(blank=True, null=True)
+    fecha_creacion = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         db_table = 'regiones'
@@ -21,13 +21,13 @@ class Empresa(models.Model):
     ]
 
     id_empresa = models.AutoField(primary_key=True)
-    usuario = models.OneToOneField(Usuario, on_delete=models.CASCADE, related_name='empresa')
+    usuario = models.OneToOneField(Usuario, on_delete=models.CASCADE, related_name='empresa', db_column='usuario')
     nit = models.CharField(max_length=20, unique=True)
     razon_social = models.CharField(max_length=200)
     nombre_comercial = models.CharField(max_length=200, blank=True, null=True)
     direccion = models.CharField(max_length=255)
     ciudad = models.CharField(max_length=100)
-    region = models.ForeignKey(Region, on_delete=models.SET_NULL, null=True, blank=True, db_column='id_region')
+    region = models.ForeignKey(Region, on_delete=models.SET_NULL, null=True, blank=True, db_column='region')
     representante_legal = models.CharField(max_length=100)
     telefono_empresa = models.CharField(max_length=20)
     email_empresa = models.EmailField()

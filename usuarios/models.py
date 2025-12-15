@@ -18,7 +18,7 @@ class Usuario(models.Model):
     email = models.EmailField(unique=True)
     password = models.CharField(max_length=255)
     telefono = models.CharField(max_length=20)
-    rol = models.ForeignKey(Rol, on_delete=models.PROTECT, db_column='id_rol')
+    rol = models.ForeignKey(Rol, on_delete=models.PROTECT, db_column='rol')
     is_active = models.BooleanField(default=True)
     email_verificado = models.BooleanField(default=False)
     token_recuperacion = models.CharField(max_length=100, blank=True, null=True)

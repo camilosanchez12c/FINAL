@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mis Solicitudes{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto p-6">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold text-gray-800">Mis Solicitudes de Servicio</h1>
+        <a href="{% url 'crear_solicitud' %}" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition">
+            Nueva Solicitud
+        </a>
+    </div>
+    
+    {% if messages %}
+        {% for message in messages %}
+        <div class="mb-4 p-4 rounded-lg {% if message.tags == 'error' %}bg-red-100 text-red-700{% else %}bg-green-100 text-green-700{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if solicitudes %}
+    <div class="grid gap-6">
+        {% for solicitud in solicitudes %}
+        <div class="bg-white rounded-lg shadow-lg p-6 hover:shadow-xl transition">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <h3 class="text-xl font-bold text-gray-800">Solicitud #{{ solicitud.id_solicitud }}</h3>
+                    <p class="text-sm text-gray-600">Creada el {{ solicitud.fecha_creacion|date:"d/m/Y H:i" }}</p>
+                </div>
+                <span class="px-4 py-2 rounded-full text-sm font-semibold
+                    {% if solicitud.estado == 'pendiente' %}bg-yellow-100 text-yellow-800
+                    {% elif solicitud.estado == 'cotizada' %}bg-blue-100 text-blue-800
+                    {% elif solicitud.estado == 'aceptada' %}bg-green-100 text-green-800
+                    {% elif solicitud.estado == 'asignada' %}bg-purple-100 text-purple-800
+                    {% elif solicitud.estado == 'en_proceso' %}bg-indigo-100 text-indigo-800
+                    {% elif solicitud.estado == 'completada' %}bg-green-200 text-green-900
+                    {% else %}bg-red-100 text-red-800{% endif %}">
+                    {{ solicitud.get_estado_display }}
+                </span>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <p class="text-sm text-gray-600">Origen</p>
+                    <p class="font-semibold">{{ solicitud.region_origen.nombre }}</p>
+                    <p class="text-sm text-gray-700">{{ solicitud.direccion_origen }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-600">Destino</p>
+                    <p class="font-semibold">{{ solicitud.region_destino.nombre }}</p>
+                    <p class="text-sm text-gray-700">{{ solicitud.direccion_destino }}</p>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div>
+                    <p class="text-sm text-gray-600">Tipo de Vehículo</p>
+                    <p class="font-semibold">{{ solicitud.tipo_vehiculo.descripcion }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-600">Fecha del Servicio</p>
+                    <p class="font-semibold">{{ solicitud.fecha_servicio|date:"d/m/Y" }}{% if solicitud.hora_servicio %} - {{ solicitud.hora_servicio }}{% endif %}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-600">Cotizaciones Recibidas</p>
+                    <p class="font-semibold">{{ solicitud.cotizaciones.count }}</p>
+                </div>
+            </div>
+            
+            <div class="flex gap-3">
+                <a href="{% url 'detalle_solicitud' solicitud.id_solicitud %}" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition text-sm">
+                    Ver Detalles
+                </a>
+                {% if solicitud.estado in 'pendiente,cotizada' %}
+                <a href="{% url 'cancelar_solicitud' solicitud.id_solicitud %}" onclick="return confirm('¿Está seguro de cancelar esta solicitud?')" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition text-sm">
+                    Cancelar Solicitud
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="bg-white rounded-lg shadow-lg p-12 text-center">
+        <svg class="mx-auto h-24 w-24 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+        </svg>
+        <h3 class="text-xl font-semibold text-gray-800 mb-2">No tienes solicitudes</h3>
+        <p class="text-gray-600 mb-6">Crea tu primera solicitud de transporte</p>
+        <a href="{% url 'crear_solicitud' %}" class="inline-block bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition">
+            Crear Solicitud
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

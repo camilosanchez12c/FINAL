@@ -1,52 +1,201 @@
 {% extends 'base.html' %}
+{% load static %}
 
-{% block title %}Dashboard Operador - TEN Transportes{% endblock %}
+{% block title %}Dashboard Operador{% endblock %}
 
 {% block content %}
-<div class="container py-5">
-    <h2 class="mb-4" style="color: #1a3a4a;">Panel de Operador</h2>
-    
-    {% if not operador_autorizado %}
-        <div class="alert alert-warning">
-            <i class="fas fa-clock"></i> Tu perfil está <strong>pendiente de autorización</strong>.
-        </div>
-    {% else %}
-        <div class="alert alert-success">
-            <i class="fas fa-check-circle"></i> Estás <strong>autorizado</strong> para operar.
-        </div>
-    {% endif %}
-    
-    <div class="row g-4">
-        <div class="col-md-4">
-            <div class="card card-custom h-100">
-                <div class="card-body text-center p-4">
-                    <i class="fas fa-road fa-3x mb-3" style="color: #f5a623;"></i>
-                    <h5>Mis Viajes</h5>
-                    <p class="text-muted">Ver servicios asignados.</p>
-                    <a href="#" class="btn" style="background: #f5a623; color: white;">Ver Viajes</a>
+<div class="min-h-screen bg-gray-50">
+    <!-- Header -->
+    <div class="bg-white shadow">
+        <div class="max-w-7xl mx-auto px-4 py-6">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">Bienvenido, {{ request.user.nombre }}</h1>
+                    <p class="text-gray-600">Panel de Operador</p>
                 </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card card-custom h-100">
-                <div class="card-body text-center p-4">
-                    <i class="fas fa-id-card fa-3x mb-3" style="color: #f5a623;"></i>
-                    <h5>Mi Licencia</h5>
-                    <p class="text-muted">Información de tu licencia.</p>
-                    <a href="#" class="btn btn-outline-secondary">Ver Detalles</a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card card-custom h-100">
-                <div class="card-body text-center p-4">
-                    <i class="fas fa-history fa-3x mb-3" style="color: #f5a623;"></i>
-                    <h5>Historial</h5>
-                    <p class="text-muted">Servicios completados.</p>
-                    <a href="#" class="btn btn-outline-secondary">Ver Historial</a>
-                </div>
+                <span class="px-4 py-2 rounded-full text-sm font-semibold
+                    {% if operador_autorizado %}bg-green-100 text-green-800{% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                    {% if operador_autorizado %}Autorizado{% else %}Pendiente de Autorización{% endif %}
+                </span>
             </div>
         </div>
     </div>
+
+    {% if operador_autorizado %}
+    <!-- Stats Cards -->
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm">Servicios Asignados</p>
+                        <p class="text-3xl font-bold text-purple-600">{{ servicios_asignados }}</p>
+                    </div>
+                    <div class="bg-purple-100 p-3 rounded-lg">
+                        <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm">En Proceso</p>
+                        <p class="text-3xl font-bold text-blue-600">{{ servicios_proceso }}</p>
+                    </div>
+                    <div class="bg-blue-100 p-3 rounded-lg">
+                        <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm">Completados</p>
+                        <p class="text-3xl font-bold text-green-600">{{ servicios_completados }}</p>
+                    </div>
+                    <div class="bg-green-100 p-3 rounded-lg">
+                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-600 text-sm">Total de Servicios</p>
+                        <p class="text-3xl font-bold text-indigo-600">{{ total_servicios }}</p>
+                    </div>
+                    <div class="bg-indigo-100 p-3 rounded-lg">
+                        <svg class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Servicios Activos -->
+        <div class="bg-white rounded-lg shadow mb-6">
+            <div class="p-6 border-b border-gray-200">
+                <h2 class="text-xl font-bold text-gray-800">Mis Servicios Activos</h2>
+            </div>
+            <div class="p-6">
+                {% if servicios_activos %}
+                <div class="space-y-4">
+                    {% for operacion in servicios_activos %}
+                    <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h3 class="font-bold text-gray-800">Operación #{{ operacion.id_operacion }}</h3>
+                                <p class="text-sm text-gray-600">Solicitud #{{ operacion.solicitud.id_solicitud }}</p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold
+                                {% if operacion.estado == 'asignada' %}bg-purple-100 text-purple-800
+                                {% elif operacion.estado == 'en_ruta_origen' %}bg-blue-100 text-blue-800
+                                {% elif operacion.estado == 'en_carga' %}bg-yellow-100 text-yellow-800
+                                {% elif operacion.estado == 'en_ruta_destino' %}bg-indigo-100 text-indigo-800
+                                {% elif operacion.estado == 'en_descarga' %}bg-orange-100 text-orange-800
+                                {% endif %}">
+                                {{ operacion.get_estado_display }}
+                            </span>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4 mb-3 text-sm">
+                            <div>
+                                <p class="text-gray-600">Origen</p>
+                                <p class="font-semibold">{{ operacion.solicitud.region_origen.nombre }}</p>
+                                <p class="text-xs text-gray-600">{{ operacion.solicitud.direccion_origen }}</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-600">Destino</p>
+                                <p class="font-semibold">{{ operacion.solicitud.region_destino.nombre }}</p>
+                                <p class="text-xs text-gray-600">{{ operacion.solicitud.direccion_destino }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-3 gap-4 mb-3 text-sm">
+                            <div>
+                                <p class="text-gray-600">Cliente</p>
+                                <p class="font-semibold">{{ operacion.solicitud.cliente.nombre }}</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-600">Fecha del Servicio</p>
+                                <p class="font-semibold">{{ operacion.solicitud.fecha_servicio|date:"d/m/Y" }}</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-600">Vehículo</p>
+                                <p class="font-semibold">{{ operacion.vehiculo.placa }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-3">
+                            <a href="{% url 'detalle_operacion_operador' operacion.id_operacion %}" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition text-sm font-semibold">
+                                Ver Detalles y Actualizar
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-12">
+                    <svg class="mx-auto h-16 w-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">No tienes servicios activos</h3>
+                    <p class="text-gray-600">Los servicios asignados aparecerán aquí</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Historial de Servicios -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="p-6 border-b border-gray-200">
+                <h2 class="text-xl font-bold text-gray-800">Historial de Servicios</h2>
+            </div>
+            <div class="p-6">
+                {% if servicios_completados_lista %}
+                <div class="space-y-3">
+                    {% for operacion in servicios_completados_lista %}
+                    <div class="border border-gray-200 rounded-lg p-4">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="font-bold text-gray-800">Operación #{{ operacion.id_operacion }}</h3>
+                                <p class="text-sm text-gray-600">{{ operacion.solicitud.region_origen.nombre }} → {{ operacion.solicitud.region_destino.nombre }}</p>
+                                <p class="text-xs text-gray-500">Completado: {{ operacion.fecha_finalizacion|date:"d/m/Y H:i" }}</p>
+                            </div>
+                            <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-semibold">
+                                Completado
+                            </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-gray-600 text-center py-8">No tienes servicios completados aún</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- Estado Pendiente -->
+    <div class="max-w-4xl mx-auto px-4 py-12">
+        <div class="bg-white rounded-lg shadow-lg p-8 text-center">
+            <svg class="mx-auto h-24 w-24 text-yellow-500 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">Tu Perfil Está Pendiente de Autorización</h2>
+            <p class="text-gray-600 mb-6">Un administrador revisará tu perfil pronto. Te notificaremos cuando seas autorizado para comenzar a operar.</p>
+        </div>
+    </div>
+    {% endif %}
 </div>
 {% endblock %}

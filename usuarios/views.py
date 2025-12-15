@@ -19,7 +19,8 @@ from .forms import (
 from empresas.models import Empresa
 from operadores.models import Operador, CategoriaLicencia
 from .decorators import solo_cliente, solo_empresa, solo_operador, solo_admin
-
+from django.contrib.auth.decorators import login_required
+from solicitudes.models import Solicitud
 
 # =====================================================
 # LOGIN
@@ -509,7 +510,39 @@ def restablecer_password(request, token):
 
 @solo_cliente
 def dashboard_cliente(request):
-    return render(request, 'cliente/dashboard.html')
+    usuario_id = request.session.get('usuario_id')
+    
+    solicitudes_activas = Solicitud.objects.filter(
+        cliente_id=usuario_id,
+        estado__in=['pendiente', 'cotizada', 'aceptada', 'asignada', 'en_proceso']
+    ).count()
+    
+    solicitudes_pendientes = Solicitud.objects.filter(
+        cliente_id=usuario_id,
+        estado='pendiente'
+    ).count()
+    
+    solicitudes_proceso = Solicitud.objects.filter(
+        cliente_id=usuario_id,
+        estado__in=['asignada', 'en_proceso']
+    ).count()
+    
+    solicitudes_completadas = Solicitud.objects.filter(
+        cliente_id=usuario_id,
+        estado='completada'
+    ).count()
+    
+    solicitudes_recientes = Solicitud.objects.filter(
+        cliente_id=usuario_id
+    ).order_by('-fecha_creacion')[:5]
+    
+    return render(request, 'cliente/dashboard.html', {
+        'solicitudes_activas': solicitudes_activas,
+        'solicitudes_pendientes': solicitudes_pendientes,
+        'solicitudes_proceso': solicitudes_proceso,
+        'solicitudes_completadas': solicitudes_completadas,
+        'solicitudes_recientes': solicitudes_recientes,
+    })
 
 
 @solo_empresa
@@ -652,6 +685,19 @@ def admin_ver_documentos_operador(request, operador_id):
     except Operador.DoesNotExist:
         messages.error(request, 'Operador no encontrado.')
         return redirect('usuarios:dashboard_admin')
+
+@solo_admin
+def admin_empresas_validadas(request):
+    """Lista completa de empresas validadas."""
+    empresas = Empresa.objects.filter(estado='validada').select_related('usuario', 'validado_por').order_by('-fecha_validacion')
+    return render(request, 'administrador/empresas_validadas.html', {'empresas': empresas})
+
+
+@solo_admin
+def admin_operadores_autorizados(request):
+    """Lista completa de operadores autorizados."""
+    operadores = Operador.objects.filter(autorizado=True).select_related('usuario', 'empresa', 'categoria_licencia', 'autorizado_por').order_by('-fecha_autorizacion')
+    return render(request, 'administrador/operadores_autorizados.html', {'operadores': operadores})
 
 def redirect_por_rol(rol_id):
     """Redirige al dashboard correspondiente según el rol."""

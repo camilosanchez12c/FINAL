@@ -1,43 +1,55 @@
 from django.db import models
-from empresas.models import Empresa
 
 class TipoVehiculo(models.Model):
-    id_tipo = models.AutoField(primary_key=True)
-    nombre = models.CharField(max_length=100)
-    descripcion = models.CharField(max_length=255, blank=True, null=True)
-    capacidad_min = models.IntegerField(blank=True, null=True)
-    capacidad_max = models.IntegerField(blank=True, null=True)
+    id_tipo = models.AutoField(primary_key=True, db_column='id_tipo')
+    nombre = models.CharField(max_length=50, unique=True)
+    capacidad_pasajeros = models.IntegerField(null=True, blank=True)
+    descripcion = models.TextField(blank=True, null=True)
+    fecha_creacion = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         db_table = 'tipos_vehiculo'
-        managed = False
 
     def __str__(self):
         return self.nombre
 
-
 class Vehiculo(models.Model):
-    id_vehiculo = models.AutoField(primary_key=True)
-    empresa = models.ForeignKey(Empresa, on_delete=models.CASCADE, db_column='empresa_id', related_name='vehiculos')
+    id_vehiculo = models.AutoField(primary_key=True, db_column='id_vehiculo')
     placa = models.CharField(max_length=10, unique=True)
-    tipo_vehiculo = models.ForeignKey(TipoVehiculo, on_delete=models.PROTECT, db_column='tipo_vehiculo_id')
+    tipo_vehiculo = models.ForeignKey(TipoVehiculo, on_delete=models.CASCADE, db_column='tipo_vehiculo')
+    empresa = models.ForeignKey('empresas.Empresa', on_delete=models.CASCADE, db_column='empresa')
     marca = models.CharField(max_length=50, blank=True, null=True)
     modelo = models.CharField(max_length=50, blank=True, null=True)
-    año = models.IntegerField(blank=True, null=True, db_column='año')
-    capacidad_pasajeros = models.IntegerField()
+    anio = models.IntegerField(blank=True, null=True, db_column='anio')
     color = models.CharField(max_length=30, blank=True, null=True)
-    soat_vigente = models.BooleanField(default=False)
+    capacidad = models.IntegerField(blank=True, null=True)
+    
+    soat = models.CharField(max_length=255, blank=True, null=True)
     fecha_vencimiento_soat = models.DateField(blank=True, null=True)
-    tecnomecanica_vigente = models.BooleanField(default=False)
+    tecnomecanica = models.CharField(max_length=255, blank=True, null=True)
     fecha_vencimiento_tecnomecanica = models.DateField(blank=True, null=True)
-    disponible = models.BooleanField(default=True)
-    activo = models.BooleanField(default=True)
+    tarjeta_operacion = models.CharField(max_length=255, blank=True, null=True)
+    fecha_vencimiento_tarjeta_operacion = models.DateField(blank=True, null=True)
+    poliza = models.CharField(max_length=255, blank=True, null=True)
+    fecha_vencimiento_poliza = models.DateField(blank=True, null=True)
+    
+    operador_asignado = models.ForeignKey('usuarios.Usuario', on_delete=models.SET_NULL, blank=True, null=True, db_column='operador_asignado', related_name='vehiculos_asignados')
+    estado = models.CharField(
+        max_length=20, 
+        default='disponible',
+        choices=[
+            ('disponible', 'Disponible'),
+            ('en_servicio', 'En Servicio'),
+            ('mantenimiento', 'Mantenimiento'),
+            ('inactivo', 'Inactivo')
+        ]
+    )
+    
     fecha_creacion = models.DateTimeField(auto_now_add=True)
     fecha_actualizacion = models.DateTimeField(auto_now=True)
-
+    
     class Meta:
         db_table = 'vehiculos'
-        managed = False
-
+    
     def __str__(self):
         return f"{self.placa} - {self.marca} {self.modelo}"

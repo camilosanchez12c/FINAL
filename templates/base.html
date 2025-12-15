@@ -4,136 +4,142 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}TEN Transportes{% endblock %}</title>
-    
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    
+    <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        :root {
-            --color-primary: #1a3a4a;
-            --color-secondary: #f5a623;
-            --color-light: #e8eef2;
-            --color-dark: #0f2a36;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 0;
-        }
-        
-        .navbar-custom {
-            background-color: var(--color-primary);
-            padding: 15px 0;
-        }
-        
-        .navbar-custom .navbar-brand img {
-            height: 45px;
-        }
-        
-        .navbar-custom .nav-link {
-            color: white !important;
-            font-weight: 500;
-        }
-        
-        .navbar-custom .nav-link:hover {
-            color: var(--color-secondary) !important;
-        }
-        
-        .btn-primary-custom {
-            background-color: var(--color-secondary);
-            border-color: var(--color-secondary);
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #dc2626;
             color: white;
+            border-radius: 9999px;
+            font-size: 0.75rem;
             font-weight: 600;
-            padding: 10px 25px;
-            border-radius: 5px;
-        }
-        
-        .btn-primary-custom:hover {
-            background-color: #e6951a;
-            border-color: #e6951a;
-            color: white;
-        }
-        
-        .card-custom {
-            border: none;
-            border-radius: 15px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
-        
-        .footer-custom {
-            background-color: var(--color-primary);
-            color: white;
+            padding: 2px 6px;
+            min-width: 20px;
             text-align: center;
-            padding: 20px;
-        }
-        
-        .footer-custom a {
-            color: white;
-            text-decoration: none;
-            margin: 0 15px;
-        }
-        
-        .footer-custom a:hover {
-            text-decoration: underline;
         }
     </style>
-    
-    {% block extra_css %}{% endblock %}
 </head>
-<body>
-    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
-        <div class="container">
-            <a class="navbar-brand" href="{% url 'core:inicio' %}">
-                <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/logo-Hwg9z6U5QEGL3wuvkdh9EOQbbDgbI8.png" alt="TEN Transportes">
-            </a>
-            
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            
-            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
-                <ul class="navbar-nav">
-                    {% if request.session.usuario_id %}
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                                <i class="fas fa-user-circle"></i> {{ request.session.usuario_nombre }}
-                            </a>
-                            <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" href="#">Mi Perfil</a></li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" href="{% url 'usuarios:logout' %}">Cerrar Sesión</a></li>
-                            </ul>
-                        </li>
-                    {% else %}
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'core:inicio' %}">Home</a>
-                        </li>
-                    {% endif %}
-                </ul>
+<body class="bg-gray-50">
+    {% if request.session.usuario_id %}
+    <!-- Navigation Bar -->
+    <nav class="bg-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <a href="{% if request.session.usuario_rol == 1 %}{% url 'usuarios:dashboard_cliente' %}{% elif request.session.usuario_rol == 2 %}{% url 'usuarios:dashboard_empresa' %}{% elif request.session.usuario_rol == 3 %}{% url 'usuarios:dashboard_operador' %}{% elif request.session.usuario_rol == 4 %}{% url 'usuarios:dashboard_admin' %}{% else %}{% url 'core:inicio' %}{% endif %}" class="text-2xl font-bold text-blue-600">
+                        TEN Transportes
+                    </a>
+                </div>
+                
+                <div class="flex items-center gap-4">
+                    <!-- Notifications Bell -->
+                    <div class="relative">
+                        <button id="notificationBtn" class="relative p-2 text-gray-600 hover:text-gray-900 focus:outline-none">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                            </svg>
+                            <span id="notificationCount" class="notification-badge hidden">0</span>
+                        </button>
+                        
+                        <!-- Notification Dropdown -->
+                        <div id="notificationDropdown" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-xl z-50 border border-gray-200">
+                            <div class="p-4 border-b border-gray-200 flex justify-between items-center">
+                                <h3 class="font-bold text-gray-800">Notificaciones</h3>
+                                <a href="{% url 'marcar_todas_leidas' %}" class="text-xs text-blue-600 hover:text-blue-700">Marcar todas leídas</a>
+                            </div>
+                            <div id="notificationList" class="max-h-96 overflow-y-auto">
+                                <p class="text-center text-gray-500 py-8">Cargando...</p>
+                            </div>
+                            <div class="p-3 border-t border-gray-200 text-center">
+                                <a href="{% url 'mis_notificaciones' %}" class="text-sm text-blue-600 hover:text-blue-700 font-semibold">
+                                    Ver todas →
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <span class="text-gray-700">{{ request.session.usuario_nombre }}</span>
+                    <a href="{% url 'usuarios:logout' %}" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition">
+                        Cerrar Sesión
+                    </a>
+                </div>
             </div>
         </div>
     </nav>
-    
-    {% if messages %}
-        <div class="container mt-3">
-            {% for message in messages %}
-                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-                    {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            {% endfor %}
-        </div>
     {% endif %}
     
-    {% block content %}{% endblock %}
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
     
-    <footer class="footer-custom">
-        <a href="#">Privacidad</a>
-        <a href="#">Términos</a>
-    </footer>
-    
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    {% block extra_js %}{% endblock %}
+    <script>
+        // Notification System
+        let notificationDropdownOpen = false;
+        
+        async function loadNotifications() {
+            try {
+                const response = await fetch('/notificaciones/api/no-leidas/');
+                const data = await response.json();
+                
+                const countBadge = document.getElementById('notificationCount');
+                const notificationList = document.getElementById('notificationList');
+                
+                if (data.count > 0) {
+                    countBadge.textContent = data.count;
+                    countBadge.classList.remove('hidden');
+                } else {
+                    countBadge.classList.add('hidden');
+                }
+                
+                if (data.notificaciones.length > 0) {
+                    notificationList.innerHTML = data.notificaciones.map(n => `
+                        <a href="/notificaciones/marcar-leida/${n.id}/" class="block p-4 hover:bg-gray-50 border-b border-gray-100">
+                            <p class="font-semibold text-gray-800 text-sm mb-1">${n.titulo}</p>
+                            <p class="text-gray-600 text-xs mb-1">${n.mensaje}</p>
+                            <p class="text-gray-400 text-xs">${n.fecha}</p>
+                        </a>
+                    `).join('');
+                } else {
+                    notificationList.innerHTML = '<p class="text-center text-gray-500 py-8">No hay notificaciones nuevas</p>';
+                }
+            } catch (error) {
+                console.error('Error loading notifications:', error);
+            }
+        }
+        
+        document.getElementById('notificationBtn')?.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const dropdown = document.getElementById('notificationDropdown');
+            notificationDropdownOpen = !notificationDropdownOpen;
+            
+            if (notificationDropdownOpen) {
+                dropdown.classList.remove('hidden');
+                loadNotifications();
+            } else {
+                dropdown.classList.add('hidden');
+            }
+        });
+        
+        document.addEventListener('click', function(e) {
+            const dropdown = document.getElementById('notificationDropdown');
+            const btn = document.getElementById('notificationBtn');
+            
+            if (dropdown && !dropdown.contains(e.target) && !btn.contains(e.target)) {
+                dropdown.classList.add('hidden');
+                notificationDropdownOpen = false;
+            }
+        });
+        
+        // Load notifications on page load
+        if (document.getElementById('notificationBtn')) {
+            loadNotifications();
+            
+            // Reload every 30 seconds
+            setInterval(loadNotifications, 30000);
+        }
+    </script>
 </body>
 </html>

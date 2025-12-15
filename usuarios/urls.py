@@ -25,6 +25,8 @@ urlpatterns = [
     # Admin dashboard y gestión
     path('admin/dashboard/', views.dashboard_admin, name='dashboard_admin'),
     path('admin/empresas/', views.admin_empresas_pendientes, name='admin_empresas_pendientes'),
+    path('admin/empresas/validadas/', views.admin_empresas_validadas, name='admin_empresas_validadas'),
+    path('admin/operadores/autorizados/', views.admin_operadores_autorizados, name='admin_operadores_autorizados'),
     path('admin/operadores/', views.admin_operadores_pendientes, name='admin_operadores_pendientes'),
     path('admin/empresa/<int:empresa_id>/aprobar/', views.admin_aprobar_empresa, name='admin_aprobar_empresa'),
     path('admin/empresa/<int:empresa_id>/rechazar/', views.admin_rechazar_empresa, name='admin_rechazar_empresa'),
