@@ -95,7 +95,7 @@
                         <div class="flex justify-between items-start mb-3">
                             <div>
                                 <h3 class="font-bold text-gray-800">Operación #{{ operacion.id_operacion }}</h3>
-                                <p class="text-sm text-gray-600">Solicitud #{{ operacion.solicitud.id_solicitud }}</p>
+                                <p class="text-sm text-gray-600">Solicitud #{{ operacion.id_solicitud }}</p>
                             </div>
                             <span class="px-3 py-1 rounded-full text-xs font-semibold
                                 {% if operacion.estado == 'asignada' %}bg-purple-100 text-purple-800
@@ -104,40 +104,38 @@
                                 {% elif operacion.estado == 'en_ruta_destino' %}bg-indigo-100 text-indigo-800
                                 {% elif operacion.estado == 'en_descarga' %}bg-orange-100 text-orange-800
                                 {% endif %}">
-                                {{ operacion.get_estado_display }}
+                                {{ operacion.estado|title }}
                             </span>
                         </div>
                         
                         <div class="grid grid-cols-2 gap-4 mb-3 text-sm">
                             <div>
                                 <p class="text-gray-600">Origen</p>
-                                <p class="font-semibold">{{ operacion.solicitud.region_origen.nombre }}</p>
-                                <p class="text-xs text-gray-600">{{ operacion.solicitud.direccion_origen }}</p>
+                                <p class="font-semibold">{{ operacion.origen }}</p>
                             </div>
                             <div>
                                 <p class="text-gray-600">Destino</p>
-                                <p class="font-semibold">{{ operacion.solicitud.region_destino.nombre }}</p>
-                                <p class="text-xs text-gray-600">{{ operacion.solicitud.direccion_destino }}</p>
+                                <p class="font-semibold">{{ operacion.destino }}</p>
                             </div>
                         </div>
                         
                         <div class="grid grid-cols-3 gap-4 mb-3 text-sm">
                             <div>
                                 <p class="text-gray-600">Cliente</p>
-                                <p class="font-semibold">{{ operacion.solicitud.cliente.nombre }}</p>
+                                <p class="font-semibold">{{ operacion.cliente_nombre }}</p>
                             </div>
                             <div>
                                 <p class="text-gray-600">Fecha del Servicio</p>
-                                <p class="font-semibold">{{ operacion.solicitud.fecha_servicio|date:"d/m/Y" }}</p>
+                                <p class="font-semibold">{{ operacion.fecha_servicio }}</p>
                             </div>
                             <div>
                                 <p class="text-gray-600">Vehículo</p>
-                                <p class="font-semibold">{{ operacion.vehiculo.placa }}</p>
+                                <p class="font-semibold">{{ operacion.placa }}</p>
                             </div>
                         </div>
                         
                         <div class="flex gap-3">
-                            <a href="{% url 'detalle_operacion_operador' operacion.id_operacion %}" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition text-sm font-semibold">
+                            <a href="{% url 'operadores:detalle_operacion_operador' operacion.id_operacion %}" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition text-sm font-semibold">
                                 Ver Detalles y Actualizar
                             </a>
                         </div>
@@ -169,7 +167,7 @@
                         <div class="flex justify-between items-start">
                             <div>
                                 <h3 class="font-bold text-gray-800">Operación #{{ operacion.id_operacion }}</h3>
-                                <p class="text-sm text-gray-600">{{ operacion.solicitud.region_origen.nombre }} → {{ operacion.solicitud.region_destino.nombre }}</p>
+                                <p class="text-sm text-gray-600">{{ operacion.region_origen }} → {{ operacion.region_destino }}</p>
                                 <p class="text-xs text-gray-500">Completado: {{ operacion.fecha_finalizacion|date:"d/m/Y H:i" }}</p>
                             </div>
                             <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-semibold">

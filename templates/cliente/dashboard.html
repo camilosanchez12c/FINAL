@@ -22,12 +22,12 @@
         </div>
     </div>
 
-    <!-- Stats Cards - Ahora son clickeables -->
+    <!-- Agregado 5to KPI para Cotizaciones Recibidas -->
+    <!-- Stats Cards - KPIs clickeables -->
     <div class="max-w-7xl mx-auto px-4 py-8">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-            <!-- Convertir KPIs en botones de filtro interactivos -->
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8">
             
-            <!-- Solicitudes Aceptadas (cambio de "Activas" a "Aceptadas") -->
+            <!-- Solicitudes Aceptadas -->
             <a href="?filtro=aceptadas" class="block">
                 <div class="bg-white rounded-lg shadow p-6 cursor-pointer transition hover:shadow-lg {% if filtro_actual == 'aceptadas' %}ring-2 ring-blue-500{% endif %}">
                     <div class="flex items-center justify-between">
@@ -55,6 +55,23 @@
                         <div class="bg-yellow-100 p-3 rounded-lg">
                             <svg class="w-8 h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Nuevo KPI: Cotizaciones Recibidas -->
+            <a href="?filtro=cotizadas" class="block">
+                <div class="bg-white rounded-lg shadow p-6 cursor-pointer transition hover:shadow-lg {% if filtro_actual == 'cotizadas' %}ring-2 ring-orange-500{% endif %}">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">Cotizaciones Recibidas</p>
+                            <p class="text-3xl font-bold text-orange-600">{{ solicitudes_cotizadas }}</p>
+                        </div>
+                        <div class="bg-orange-100 p-3 rounded-lg">
+                            <svg class="w-8 h-8 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
                             </svg>
                         </div>
                     </div>
@@ -100,16 +117,16 @@
         <div class="bg-white rounded-lg shadow">
             <div class="p-6 border-b border-gray-200">
                 <div class="flex justify-between items-center">
-                    <!-- Mostrar filtro activo en el título -->
+                    <!-- Agregado título para cotizadas -->
                     <h2 class="text-xl font-bold text-gray-800">
                         {% if filtro_actual == 'aceptadas' %}Solicitudes Aceptadas
                         {% elif filtro_actual == 'pendientes' %}Solicitudes Pendientes
+                        {% elif filtro_actual == 'cotizadas' %}Cotizaciones Recibidas
                         {% elif filtro_actual == 'proceso' %}Solicitudes en Proceso
                         {% elif filtro_actual == 'completadas' %}Solicitudes Completadas
                         {% else %}Todas las Solicitudes{% endif %}
                     </h2>
                     <div class="flex gap-2">
-                        <!-- Botón para limpiar filtro -->
                         {% if filtro_actual != 'todos' %}
                         <a href="?" class="text-gray-600 hover:text-gray-700 font-semibold text-sm">
                             Ver Todas
@@ -133,7 +150,7 @@
                             </div>
                             <span class="px-3 py-1 rounded-full text-xs font-semibold
                                 {% if solicitud.estado == 'pendiente' %}bg-yellow-100 text-yellow-800
-                                {% elif solicitud.estado == 'cotizada' %}bg-blue-100 text-blue-800
+                                {% elif solicitud.estado == 'cotizada' %}bg-orange-100 text-orange-800
                                 {% elif solicitud.estado == 'aceptada' %}bg-green-100 text-green-800
                                 {% elif solicitud.estado == 'asignada' %}bg-purple-100 text-purple-800
                                 {% elif solicitud.estado == 'en_proceso' %}bg-indigo-100 text-indigo-800
@@ -153,7 +170,10 @@
                             </div>
                         </div>
                         <div class="flex justify-between items-center">
-                            <p class="text-sm text-gray-600">Vehículo de pasajeros estándar - {{ solicitud.fecha_servicio|date:"d/m/Y" }}</p>
+                            <p class="text-sm text-gray-600">{{ solicitud.tipo_vehiculo }} - {{ solicitud.fecha_servicio|date:"d/m/Y" }}</p>
+                            {% if filtro_actual == 'cotizadas' and solicitud.precio_minimo %}
+                            <p class="text-lg font-bold text-green-600">${{ solicitud.precio_minimo|floatformat:0 }}</p>
+                            {% endif %}
                             <a href="{% url 'solicitudes:detalle_solicitud' solicitud.id_solicitud %}" class="text-blue-600 hover:text-blue-700 text-sm font-semibold">
                                 Ver Detalles →
                             </a>
@@ -169,6 +189,7 @@
                     <h3 class="text-lg font-semibold text-gray-800 mb-2">No tienes solicitudes
                         {% if filtro_actual == 'aceptadas' %}aceptadas
                         {% elif filtro_actual == 'pendientes' %}pendientes
+                        {% elif filtro_actual == 'cotizadas' %}con cotizaciones recibidas
                         {% elif filtro_actual == 'proceso' %}en proceso
                         {% elif filtro_actual == 'completadas' %}completadas
                         {% endif %}

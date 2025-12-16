@@ -37,6 +37,10 @@ Email: admin@ten.com
 Contraseña: Admin123*
 Tab: *Admin*
 
+OTRO SUPER USUARIO : 
+Email:superadmin@ten.com
+Contraseña:SuperAdmin2024!
+
 
 
  

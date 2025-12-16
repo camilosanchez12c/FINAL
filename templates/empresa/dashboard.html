@@ -26,14 +26,15 @@
     </div>
 
     {% if empresa_estado == 'validada' %}
-    <!-- Stats Cards -->
+    <!-- KPIs interactivos como filtros clickeables -->
     <div class="max-w-7xl mx-auto px-4 py-8">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-            <div class="bg-white rounded-lg shadow p-6">
+            <!-- KPI: Solicitudes Disponibles -->
+            <a href="?filtro=disponibles" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition cursor-pointer {% if filtro_activo == 'disponibles' %}ring-4 ring-blue-500{% endif %}">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-gray-600 text-sm">Solicitudes Disponibles</p>
-                        <p class="text-3xl font-bold text-blue-600">{{ solicitudes_disponibles }}</p>
+                        <p class="text-3xl font-bold text-blue-600">{{ solicitudes_disponibles_count }}</p>
                     </div>
                     <div class="bg-blue-100 p-3 rounded-lg">
                         <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -41,41 +42,44 @@
                         </svg>
                     </div>
                 </div>
-            </div>
+            </a>
 
-            <div class="bg-white rounded-lg shadow p-6">
+            <!-- KPI: Cotizaciones Pendientes -->
+            <a href="?filtro=pendientes" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition cursor-pointer {% if filtro_activo == 'pendientes' %}ring-4 ring-purple-500{% endif %}">
                 <div class="flex items-center justify-between">
                     <div>
-                        <p class="text-gray-600 text-sm">Cotizaciones Enviadas</p>
-                        <p class="text-3xl font-bold text-purple-600">{{ cotizaciones_enviadas }}</p>
+                        <p class="text-gray-600 text-sm">Cotizaciones Pendientes</p>
+                        <p class="text-3xl font-bold text-purple-600">{{ cotizaciones_pendientes_count }}</p>
                     </div>
                     <div class="bg-purple-100 p-3 rounded-lg">
                         <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                         </svg>
                     </div>
                 </div>
-            </div>
+            </a>
 
-            <div class="bg-white rounded-lg shadow p-6">
+            <!-- KPI: Servicios por Asignar -->
+            <a href="?filtro=asignar" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition cursor-pointer {% if filtro_activo == 'asignar' %}ring-4 ring-green-500{% endif %}">
                 <div class="flex items-center justify-between">
                     <div>
-                        <p class="text-gray-600 text-sm">Cotizaciones Aceptadas</p>
-                        <p class="text-3xl font-bold text-green-600">{{ cotizaciones_aceptadas }}</p>
+                        <p class="text-gray-600 text-sm">Servicios por Asignar</p>
+                        <p class="text-3xl font-bold text-green-600">{{ servicios_asignar_count }}</p>
                     </div>
                     <div class="bg-green-100 p-3 rounded-lg">
                         <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
                         </svg>
                     </div>
                 </div>
-            </div>
+            </a>
 
-            <div class="bg-white rounded-lg shadow p-6">
+            <!-- KPI: Operadores Disponibles -->
+            <a href="?filtro=operadores" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition cursor-pointer {% if filtro_activo == 'operadores' %}ring-4 ring-indigo-500{% endif %}">
                 <div class="flex items-center justify-between">
                     <div>
-                        <p class="text-gray-600 text-sm">Operadores Activos</p>
-                        <p class="text-3xl font-bold text-indigo-600">{{ operadores_activos }}</p>
+                        <p class="text-gray-600 text-sm">Operadores Disponibles</p>
+                        <p class="text-3xl font-bold text-indigo-600">{{ operadores_disponibles_count }}</p>
                     </div>
                     <div class="bg-indigo-100 p-3 rounded-lg">
                         <svg class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -83,80 +87,68 @@
                         </svg>
                     </div>
                 </div>
-            </div>
+            </a>
         </div>
 
-        <!-- Tabs -->
+        <!-- Contenido dinámico según el filtro -->
         <div class="bg-white rounded-lg shadow">
-            <div class="border-b border-gray-200">
-                <nav class="flex -mb-px">
-                    <button onclick="showTab('solicitudes')" id="tab-solicitudes" class="tab-button active px-6 py-4 text-sm font-medium border-b-2">
-                        Solicitudes Disponibles
-                    </button>
-                    <button onclick="showTab('mis-cotizaciones')" id="tab-mis-cotizaciones" class="tab-button px-6 py-4 text-sm font-medium border-b-2">
-                        Mis Cotizaciones
-                    </button>
-                    <button onclick="showTab('servicios-activos')" id="tab-servicios-activos" class="tab-button px-6 py-4 text-sm font-medium border-b-2">
-                        Servicios Activos
-                    </button>
-                </nav>
-            </div>
-
-            <!-- Tab: Solicitudes Disponibles -->
-            <div id="content-solicitudes" class="tab-content p-6">
+            <!-- Solicitudes Disponibles -->
+            {% if filtro_activo == 'disponibles' %}
+            <div class="p-6">
                 <h2 class="text-xl font-bold text-gray-800 mb-4">Solicitudes Disponibles para Cotizar</h2>
-                {% if solicitudes %}
+                {% if solicitudes_lista %}
                 <div class="space-y-4">
-                    {% for solicitud in solicitudes %}
+                    {% for solicitud in solicitudes_lista %}
                     <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition">
                         <div class="flex justify-between items-start mb-3">
                             <div>
                                 <h3 class="font-bold text-gray-800">Solicitud #{{ solicitud.id_solicitud }}</h3>
                                 <p class="text-sm text-gray-600">{{ solicitud.fecha_creacion|date:"d/m/Y H:i" }}</p>
                             </div>
-                            <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-semibold">
-                                {{ solicitud.cotizaciones.count }} Cotización(es)
+                            <span class="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs font-semibold">
+                                Pendiente
                             </span>
                         </div>
                         
                         <div class="grid grid-cols-2 gap-4 mb-3 text-sm">
                             <div>
                                 <p class="text-gray-600">Origen</p>
-                                <p class="font-semibold">{{ solicitud.region_origen.nombre }}</p>
-                                <p class="text-gray-700">{{ solicitud.direccion_origen }}</p>
+                                <p class="font-semibold">{{ solicitud.origen }}</p>
                             </div>
                             <div>
                                 <p class="text-gray-600">Destino</p>
-                                <p class="font-semibold">{{ solicitud.region_destino.nombre }}</p>
-                                <p class="text-gray-700">{{ solicitud.direccion_destino }}</p>
+                                <p class="font-semibold">{{ solicitud.destino }}</p>
                             </div>
                         </div>
                         
                         <div class="grid grid-cols-3 gap-4 mb-3 text-sm">
                             <div>
-                                <p class="text-gray-600">Tipo de Vehículo</p>
-                                <p class="font-semibold">{{ solicitud.tipo_vehiculo.descripcion }}</p>
+                                <p class="text-gray-600">Tipo de Servicio</p>
+                                <p class="font-semibold capitalize">{{ solicitud.tipo_servicio }}</p>
                             </div>
                             <div>
                                 <p class="text-gray-600">Fecha del Servicio</p>
                                 <p class="font-semibold">{{ solicitud.fecha_servicio|date:"d/m/Y" }}</p>
                             </div>
                             <div>
-                                <p class="text-gray-600">Peso</p>
-                                <p class="font-semibold">{% if solicitud.peso_aproximado %}{{ solicitud.peso_aproximado }} kg{% else %}N/E{% endif %}</p>
+                                <p class="text-gray-600">Pasajeros</p>
+                                <p class="font-semibold">{{ solicitud.num_pasajeros }}</p>
                             </div>
                         </div>
                         
+                        {% if solicitud.observaciones %}
                         <div class="mb-3">
-                            <p class="text-sm text-gray-600">Descripción de la Carga</p>
-                            <p class="text-gray-900">{{ solicitud.descripcion_carga }}</p>
+                            <p class="text-sm text-gray-600">Observaciones</p>
+                            <p class="text-gray-900">{{ solicitud.observaciones }}</p>
                         </div>
+                        {% endif %}
                         
-                        <div class="flex gap-3">
+                        <div class="flex justify-end gap-2">
+                            <!-- Removiendo namespace empresas: de las URLs -->
                             <a href="{% url 'enviar_cotizacion' solicitud.id_solicitud %}" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition text-sm font-semibold">
                                 Enviar Cotización
                             </a>
-                            <a href="{% url 'detalle_solicitud_empresa' solicitud.id_solicitud %}" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition text-sm font-semibold">
+                            <a href="{% url 'detalle_solicitud_empresa' solicitud.id_solicitud %}" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition text-sm">
                                 Ver Detalles
                             </a>
                         </div>
@@ -173,28 +165,25 @@
                 </div>
                 {% endif %}
             </div>
+            {% endif %}
 
-            <!-- Tab: Mis Cotizaciones -->
-            <div id="content-mis-cotizaciones" class="tab-content p-6 hidden">
-                <h2 class="text-xl font-bold text-gray-800 mb-4">Mis Cotizaciones</h2>
-                {% if mis_cotizaciones %}
+            <!-- Cotizaciones Pendientes -->
+            {% if filtro_activo == 'pendientes' %}
+            <div class="p-6">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">Cotizaciones Pendientes de Respuesta</h2>
+                {% if cotizaciones_lista %}
                 <div class="space-y-4">
-                    {% for cotizacion in mis_cotizaciones %}
-                    <div class="border border-gray-200 rounded-lg p-4 {% if cotizacion.estado == 'aceptada' %}bg-green-50 border-green-300{% endif %}">
+                    {% for cotizacion in cotizaciones_lista %}
+                    <div class="border border-purple-200 rounded-lg p-4 bg-purple-50">
                         <div class="flex justify-between items-start mb-3">
                             <div>
                                 <h3 class="font-bold text-gray-800">Solicitud #{{ cotizacion.solicitud.id_solicitud }}</h3>
                                 <p class="text-sm text-gray-600">Cotización enviada: {{ cotizacion.fecha_creacion|date:"d/m/Y H:i" }}</p>
                             </div>
                             <div class="text-right">
-                                <p class="text-2xl font-bold text-blue-600">${{ cotizacion.monto|floatformat:0 }}</p>
-                                <span class="px-3 py-1 rounded-full text-xs font-semibold
-                                    {% if cotizacion.estado == 'pendiente' %}bg-yellow-100 text-yellow-800
-                                    {% elif cotizacion.estado == 'aceptada' %}bg-green-100 text-green-800
-                                    {% else %}bg-red-100 text-red-800{% endif %}">
-                                    {% if cotizacion.estado == 'pendiente' %}Pendiente
-                                    {% elif cotizacion.estado == 'aceptada' %}Aceptada
-                                    {% else %}Rechazada{% endif %}
+                                <p class="text-2xl font-bold text-purple-600">${{ cotizacion.monto|floatformat:0 }}</p>
+                                <span class="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs font-semibold">
+                                    Pendiente
                                 </span>
                             </div>
                         </div>
@@ -202,7 +191,7 @@
                         <div class="grid grid-cols-2 gap-4 mb-3 text-sm">
                             <div>
                                 <p class="text-gray-600">Ruta</p>
-                                <p class="font-semibold">{{ cotizacion.solicitud.region_origen.nombre }} → {{ cotizacion.solicitud.region_destino.nombre }}</p>
+                                <p class="font-semibold">{{ cotizacion.solicitud.origen }} → {{ cotizacion.solicitud.destino }}</p>
                             </div>
                             <div>
                                 <p class="text-gray-600">Fecha del Servicio</p>
@@ -211,34 +200,112 @@
                         </div>
                         
                         {% if cotizacion.tiempo_estimado %}
-                        <p class="text-sm text-gray-600 mb-2">Tiempo estimado: {{ cotizacion.tiempo_estimado }}</p>
-                        {% endif %}
-                        
-                        {% if cotizacion.estado == 'aceptada' %}
-                        <div class="mt-3 pt-3 border-t border-green-300">
-                            <p class="text-green-800 font-semibold mb-2">Cotización Aceptada - Asignar Operador</p>
-                            <a href="{% url 'asignar_operador' cotizacion.solicitud.id_solicitud %}" class="inline-block bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition text-sm font-semibold">
-                                Asignar Operador →
-                            </a>
-                        </div>
+                        <p class="text-sm text-gray-600">Tiempo estimado: {{ cotizacion.tiempo_estimado }}</p>
                         {% endif %}
                     </div>
                     {% endfor %}
                 </div>
                 {% else %}
                 <div class="text-center py-12">
-                    <p class="text-gray-600">No has enviado cotizaciones aún</p>
+                    <svg class="mx-auto h-16 w-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">No tienes cotizaciones pendientes</h3>
+                    <p class="text-gray-600">Las cotizaciones que envíes aparecerán aquí</p>
                 </div>
                 {% endif %}
             </div>
+            {% endif %}
 
-            <!-- Tab: Servicios Activos -->
-            <div id="content-servicios-activos" class="tab-content p-6 hidden">
-                <h2 class="text-xl font-bold text-gray-800 mb-4">Servicios Activos</h2>
-                <div class="text-center py-12">
-                    <p class="text-gray-600">Los servicios asignados aparecerán aquí</p>
+            <!-- Servicios por Asignar -->
+            {% if filtro_activo == 'asignar' %}
+            <div class="p-6">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">Servicios Aceptados - Pendientes de Asignar Operador</h2>
+                {% if servicios_lista %}
+                <div class="space-y-4">
+                    {% for cotizacion in servicios_lista %}
+                    <div class="border border-green-300 rounded-lg p-4 bg-green-50">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h3 class="font-bold text-gray-800">Solicitud #{{ cotizacion.solicitud.id_solicitud }}</h3>
+                                <p class="text-sm text-gray-600">Aceptada: {{ cotizacion.fecha_actualizacion|date:"d/m/Y H:i" }}</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-2xl font-bold text-green-600">${{ cotizacion.monto|floatformat:0 }}</p>
+                                <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-semibold">
+                                    Aceptada
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4 mb-3 text-sm">
+                            <div>
+                                <p class="text-gray-600">Ruta</p>
+                                <p class="font-semibold">{{ cotizacion.solicitud.origen }} → {{ cotizacion.solicitud.destino }}</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-600">Fecha del Servicio</p>
+                                <p class="font-semibold">{{ cotizacion.solicitud.fecha_servicio|date:"d/m/Y" }} {{ cotizacion.solicitud.hora_servicio }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3 pt-3 border-t border-green-300">
+                            <a href="{% url 'asignar_operador' cotizacion.solicitud.id_solicitud %}" class="inline-block bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition text-sm font-semibold">
+                                Asignar Operador →
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
                 </div>
+                {% else %}
+                <div class="text-center py-12">
+                    <svg class="mx-auto h-16 w-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">No hay servicios por asignar</h3>
+                    <p class="text-gray-600">Los servicios aceptados aparecerán aquí</p>
+                </div>
+                {% endif %}
             </div>
+            {% endif %}
+
+            <!-- Operadores Disponibles -->
+            {% if filtro_activo == 'operadores' %}
+            <div class="p-6">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">Operadores Disponibles</h2>
+                {% if operadores_lista %}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {% for operador in operadores_lista %}
+                    <div class="border border-indigo-200 rounded-lg p-4 bg-indigo-50">
+                        <div class="flex items-center gap-4">
+                            <div class="bg-indigo-600 text-white w-12 h-12 rounded-full flex items-center justify-center text-xl font-bold">
+                                {{ operador.usuario.nombre|first|upper }}
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-bold text-gray-800">{{ operador.usuario.nombre }}</h3>
+                                <p class="text-sm text-gray-600">{{ operador.usuario.email }}</p>
+                                <p class="text-sm text-gray-600">{{ operador.usuario.telefono }}</p>
+                            </div>
+                            <div>
+                                <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-semibold">
+                                    Disponible
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-12">
+                    <svg class="mx-auto h-16 w-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">No tienes operadores disponibles</h3>
+                    <p class="text-gray-600">Los operadores validados aparecerán aquí</p>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
         </div>
     </div>
     {% else %}
@@ -262,49 +329,4 @@
     </div>
     {% endif %}
 </div>
-
-<script>
-function showTab(tabName) {
-    // Hide all tabs
-    document.querySelectorAll('.tab-content').forEach(tab => {
-        tab.classList.add('hidden');
-    });
-    
-    // Remove active class from all buttons
-    document.querySelectorAll('.tab-button').forEach(btn => {
-        btn.classList.remove('active', 'border-blue-600', 'text-blue-600');
-        btn.classList.add('border-transparent', 'text-gray-500');
-    });
-    
-    // Show selected tab
-    document.getElementById('content-' + tabName).classList.remove('hidden');
-    
-    // Add active class to button
-    const activeBtn = document.getElementById('tab-' + tabName);
-    activeBtn.classList.add('active', 'border-blue-600', 'text-blue-600');
-    activeBtn.classList.remove('border-transparent', 'text-gray-500');
-}
-
-// Initialize first tab as active
-document.addEventListener('DOMContentLoaded', function() {
-    showTab('solicitudes');
-});
-</script>
-
-<style>
-.tab-button {
-    transition: all 0.3s ease;
-}
-.tab-button.active {
-    border-bottom-color: #2563eb;
-    color: #2563eb;
-}
-.tab-button:not(.active) {
-    border-bottom-color: transparent;
-    color: #6b7280;
-}
-.tab-button:hover:not(.active) {
-    color: #374151;
-}
-</style>
 {% endblock %}

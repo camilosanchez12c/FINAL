@@ -6,6 +6,7 @@ from django.core.mail import send_mail
 from django.conf import settings
 from datetime import timedelta
 import uuid
+from django.db import connection # Importar connection para SQL directo
 
 from .models import Usuario, Rol
 from .forms import (
@@ -105,12 +106,7 @@ def login_view(request):
                     request.session['empresa_estado'] = empresa.estado
                     
                     if empresa.estado != 'validada':
-                        if empresa.estado == 'pendiente':
-                            messages.warning(request, "Tu empresa está pendiente de aprobación por el administrador.")
-                        elif empresa.estado == 'rechazada':
-                            messages.error(request, "Tu solicitud de empresa fue rechazada.")
-                            request.session.flush()
-                            return render(request, 'usuarios/login.html', {'form': form, 'rol_tab': rol_tab})
+                        messages.warning(request, "Tu empresa está pendiente de aprobación por el administrador.")
                 except Empresa.DoesNotExist:
                     pass
             
@@ -508,60 +504,119 @@ def restablecer_password(request, token):
 # =====================================================
 
 
-@solo_cliente
 def dashboard_cliente(request):
     usuario_id = request.session.get('usuario_id')
     
+    if not usuario_id:
+        return redirect('usuarios:login')
+    
     filtro_estado = request.GET.get('filtro', 'todos')
     
-    solicitudes_aceptadas = Solicitud.objects.filter(
-        cliente_id=usuario_id,
-        estado='aceptada'
-    ).count()
+    print(f"[v0] dashboard_cliente - usuario_id: {usuario_id}, filtro: {filtro_estado}")
     
-    solicitudes_pendientes = Solicitud.objects.filter(
-        cliente_id=usuario_id,
-        estado='pendiente'
-    ).count()
+    with connection.cursor() as cursor:
+        # Contar solicitudes por estado
+        cursor.execute("""
+            SELECT COUNT(*) FROM solicitudes 
+            WHERE cliente = %s AND estado = 'aceptada'
+        """, [usuario_id])
+        solicitudes_aceptadas = cursor.fetchone()[0]
+        
+        cursor.execute("""
+            SELECT COUNT(*) FROM solicitudes 
+            WHERE cliente = %s AND estado = 'pendiente'
+        """, [usuario_id])
+        solicitudes_pendientes = cursor.fetchone()[0]
+        
+        cursor.execute("""
+            SELECT COUNT(*) FROM solicitudes 
+            WHERE cliente = %s AND estado = 'cotizada'
+        """, [usuario_id])
+        solicitudes_cotizadas = cursor.fetchone()[0]
+        
+        cursor.execute("""
+            SELECT COUNT(*) FROM solicitudes 
+            WHERE cliente = %s AND estado IN ('asignada', 'en_proceso')
+        """, [usuario_id])
+        solicitudes_proceso = cursor.fetchone()[0]
+        
+        cursor.execute("""
+            SELECT COUNT(*) FROM solicitudes 
+            WHERE cliente = %s AND estado = 'completada'
+        """, [usuario_id])
+        solicitudes_completadas = cursor.fetchone()[0]
+        
+        if filtro_estado == 'aceptadas':
+            cursor.execute("""
+                SELECT id_solicitud, origen, destino, fecha_servicio, 
+                       estado, fecha_creacion, tipo_vehiculo
+                FROM solicitudes 
+                WHERE cliente = %s AND estado = 'aceptada'
+                ORDER BY fecha_creacion DESC 
+                LIMIT 10
+            """, [usuario_id])
+        elif filtro_estado == 'pendientes':
+            cursor.execute("""
+                SELECT id_solicitud, origen, destino, fecha_servicio, 
+                       estado, fecha_creacion, tipo_vehiculo
+                FROM solicitudes 
+                WHERE cliente = %s AND estado = 'pendiente'
+                ORDER BY fecha_creacion DESC 
+                LIMIT 10
+            """, [usuario_id])
+        elif filtro_estado == 'cotizadas':
+            cursor.execute("""
+                SELECT s.id_solicitud, s.origen, s.destino, s.fecha_servicio, 
+                       s.estado, s.fecha_creacion, s.tipo_vehiculo,
+                       MIN(c.monto) as precio_minimo,
+                       COUNT(c.id_cotizacion) as num_cotizaciones
+                FROM solicitudes s
+                LEFT JOIN cotizaciones c ON s.id_solicitud = c.id_solicitud
+                WHERE s.cliente = %s AND s.estado = 'cotizada'
+                GROUP BY s.id_solicitud
+                ORDER BY s.fecha_creacion DESC 
+                LIMIT 10
+            """, [usuario_id])
+        elif filtro_estado == 'proceso':
+            cursor.execute("""
+                SELECT id_solicitud, origen, destino, fecha_servicio, 
+                       estado, fecha_creacion, tipo_vehiculo
+                FROM solicitudes 
+                WHERE cliente = %s AND estado IN ('asignada', 'en_proceso')
+                ORDER BY fecha_creacion DESC 
+                LIMIT 10
+            """, [usuario_id])
+        elif filtro_estado == 'completadas':
+            cursor.execute("""
+                SELECT id_solicitud, origen, destino, fecha_servicio, 
+                       estado, fecha_creacion, tipo_vehiculo
+                FROM solicitudes 
+                WHERE cliente = %s AND estado = 'completada'
+                ORDER BY fecha_creacion DESC 
+                LIMIT 10
+            """, [usuario_id])
+        else:  # todos
+            cursor.execute("""
+                SELECT id_solicitud, origen, destino, fecha_servicio, 
+                       estado, fecha_creacion, tipo_vehiculo
+                FROM solicitudes 
+                WHERE cliente = %s
+                ORDER BY fecha_creacion DESC 
+                LIMIT 10
+            """, [usuario_id])
+        
+        columns = [col[0] for col in cursor.description]
+        solicitudes_recientes = [
+            dict(zip(columns, row))
+            for row in cursor.fetchall()
+        ]
     
-    solicitudes_proceso = Solicitud.objects.filter(
-        cliente_id=usuario_id,
-        estado__in=['asignada', 'en_proceso']
-    ).count()
-    
-    solicitudes_completadas = Solicitud.objects.filter(
-        cliente_id=usuario_id,
-        estado='completada'
-    ).count()
-    
-    if filtro_estado == 'aceptadas':
-        solicitudes_recientes = Solicitud.objects.filter(
-            cliente_id=usuario_id,
-            estado='aceptada'
-        ).order_by('-fecha_creacion')[:10]
-    elif filtro_estado == 'pendientes':
-        solicitudes_recientes = Solicitud.objects.filter(
-            cliente_id=usuario_id,
-            estado='pendiente'
-        ).order_by('-fecha_creacion')[:10]
-    elif filtro_estado == 'proceso':
-        solicitudes_recientes = Solicitud.objects.filter(
-            cliente_id=usuario_id,
-            estado__in=['asignada', 'en_proceso']
-        ).order_by('-fecha_creacion')[:10]
-    elif filtro_estado == 'completadas':
-        solicitudes_recientes = Solicitud.objects.filter(
-            cliente_id=usuario_id,
-            estado='completada'
-        ).order_by('-fecha_creacion')[:10]
-    else:  # todos
-        solicitudes_recientes = Solicitud.objects.filter(
-            cliente_id=usuario_id
-        ).order_by('-fecha_creacion')[:10]
+    print(f"[v0] Solicitudes encontradas con filtro '{filtro_estado}': {len(solicitudes_recientes)}")
     
     return render(request, 'cliente/dashboard.html', {
         'solicitudes_aceptadas': solicitudes_aceptadas,
         'solicitudes_pendientes': solicitudes_pendientes,
+        'solicitudes_cotizadas': solicitudes_cotizadas,
         'solicitudes_proceso': solicitudes_proceso,
         'solicitudes_completadas': solicitudes_completadas,
         'solicitudes_recientes': solicitudes_recientes,
@@ -569,11 +624,244 @@ def dashboard_cliente(request):
     })
 
 
-@solo_empresa
 def dashboard_empresa(request):
-    empresa_estado = request.session.get('empresa_estado', 'pendiente')
-    return render(request, 'empresa/dashboard.html', {'empresa_estado': empresa_estado})
+    print("[v0] Dashboard empresa - iniciando")
+    usuario_id = request.session.get('usuario_id')
+    empresa_id = request.session.get('empresa_id')
+    print(f"[v0] Usuario ID: {usuario_id}, Empresa ID: {empresa_id}")
+    
+    if not usuario_id:
+        print("[v0] No hay usuario_id en sesión, redirigiendo a login")
+        return redirect('usuarios:login')
 
+    if not empresa_id:
+        print("[v0] No hay empresa_id en sesión, buscando en base de datos...")
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute("""
+                    SELECT id_empresa, razon_social, nit, direccion, telefono_empresa, email_empresa, estado
+                    FROM empresas
+                    WHERE usuario = %s
+                """, [usuario_id])
+                empresa_row = cursor.fetchone()
+            
+            if not empresa_row:
+                print(f"[v0] Empresa no encontrada para usuario_id={usuario_id}")
+                messages.error(request, "No se encontró información de la empresa.")
+                return redirect('usuarios:login')
+            
+            empresa_id = empresa_row[0]
+            request.session['empresa_id'] = empresa_id
+            print(f"[v0] Empresa encontrada: ID={empresa_id}")
+        except Exception as e:
+            print(f"[v0] Error al buscar empresa: {e}")
+            messages.error(request, "Error al cargar información de la empresa.")
+            return redirect('usuarios:login')
+
+    try:
+        with connection.cursor() as cursor:
+            # Cargar datos de la empresa
+            cursor.execute("""
+                SELECT id_empresa, razon_social, nit, direccion, telefono_empresa, email_empresa, estado
+                FROM empresas
+                WHERE id_empresa = %s
+            """, [empresa_id])
+            empresa_row = cursor.fetchone()
+        
+        if not empresa_row:
+            print(f"[v0] Empresa no encontrada para empresa_id={empresa_id}")
+            messages.error(request, "No se encontró información de la empresa.")
+            return redirect('usuarios:login')
+        
+        empresa = {
+            'id_empresa': empresa_row[0],
+            'razon_social': empresa_row[1],
+            'nit': empresa_row[2],
+            'direccion': empresa_row[3],
+            'telefono': empresa_row[4],
+            'email': empresa_row[5],
+            'estado': empresa_row[6],
+        }
+        
+        print(f"[v0] Empresa encontrada: {empresa['razon_social']}, Estado: {empresa['estado']}")
+        
+        # Actualizar el estado en la sesión
+        request.session['empresa_estado'] = empresa['estado']
+        request.session['empresa_nombre'] = empresa['razon_social']
+        request.session['empresa_id'] = empresa['id_empresa']
+        request.session.modified = True
+        
+        # Obtener el filtro activo (por defecto 'disponibles')
+        filtro = request.GET.get('filtro', 'disponibles')
+        
+        context = {
+            'empresa_estado': empresa['estado'],
+            'empresa': empresa,
+            'filtro_activo': filtro,
+            'solicitudes_disponibles_count': 0,
+            'cotizaciones_pendientes_count': 0,
+            'servicios_asignar_count': 0,
+            'operadores_disponibles_count': 0,
+            'solicitudes_lista': [],
+            'cotizaciones_lista': [],
+            'servicios_lista': [],
+            'operadores_lista': [],
+        }
+        
+        # Solo cargar datos si está validada
+        if empresa['estado'] == 'validada':
+            try:
+                with connection.cursor() as cursor:
+                    cursor.execute("SELECT COUNT(*) FROM solicitudes WHERE estado = 'pendiente'")
+                    solicitudes_disponibles_count = cursor.fetchone()[0]
+                    
+                    cursor.execute("""
+                        SELECT COUNT(*) FROM cotizaciones 
+                        WHERE id_empresa = %s AND estado = 'pendiente'
+                    """, [empresa['id_empresa']])
+                    cotizaciones_pendientes_count = cursor.fetchone()[0]
+                    
+                    cursor.execute("""
+                        SELECT COUNT(*) FROM cotizaciones 
+                        WHERE id_empresa = %s AND estado = 'aceptada'
+                    """, [empresa['id_empresa']])
+                    servicios_asignar_count = cursor.fetchone()[0]
+                    
+                    cursor.execute("""
+                        SELECT COUNT(*) FROM operadores 
+                        WHERE empresa = %s AND autorizado = 1
+                    """, [empresa['id_empresa']])
+                    operadores_disponibles_count = cursor.fetchone()[0]
+                    
+                    solicitudes_lista = []
+                    cotizaciones_lista = []
+                    servicios_lista = []
+                    operadores_lista = []
+                    
+                    if filtro == 'disponibles':
+                        cursor.execute("""
+                            SELECT id_solicitud, origen, destino, tipo_servicio, 
+                                   fecha_servicio, hora_servicio, num_pasajeros, estado, fecha_creacion
+                            FROM solicitudes 
+                            WHERE estado = 'pendiente'
+                            ORDER BY fecha_creacion DESC
+                        """)
+                        for row in cursor.fetchall():
+                            solicitudes_lista.append({
+                                'id_solicitud': row[0],
+                                'origen': row[1],
+                                'destino': row[2],
+                                'tipo_servicio': row[3],
+                                'fecha_servicio': row[4],
+                                'hora_servicio': row[5],
+                                'num_pasajeros': row[6],
+                                'estado': row[7],
+                                'fecha_creacion': row[8],
+                            })
+                    
+                    elif filtro == 'pendientes':
+                        cursor.execute("""
+                            SELECT c.id_cotizacion, c.monto, c.tiempo_estimado, c.observaciones,
+                                   c.estado, c.fecha_creacion,
+                                   s.id_solicitud, s.origen, s.destino, s.tipo_servicio, s.fecha_servicio
+                            FROM cotizaciones c
+                            JOIN solicitudes s ON c.id_solicitud = s.id_solicitud
+                            WHERE c.id_empresa = %s AND c.estado = 'pendiente'
+                            ORDER BY c.fecha_creacion DESC
+                        """, [empresa['id_empresa']])
+                        for row in cursor.fetchall():
+                            cotizaciones_lista.append({
+                                'id_cotizacion': row[0],
+                                'monto': row[1],
+                                'tiempo_estimado': row[2],
+                                'observaciones': row[3],
+                                'estado': row[4],
+                                'fecha_creacion': row[5],
+                                'solicitud': {
+                                    'id_solicitud': row[6],
+                                    'origen': row[7],
+                                    'destino': row[8],
+                                    'tipo_servicio': row[9],
+                                    'fecha_servicio': row[10],
+                                }
+                            })
+                    
+                    elif filtro == 'asignar':
+                        cursor.execute("""
+                            SELECT c.id_cotizacion, c.monto, c.tiempo_estimado, c.observaciones,
+                                   c.estado, c.fecha_actualizacion,
+                                   s.id_solicitud, s.origen, s.destino, s.tipo_servicio, s.fecha_servicio
+                            FROM cotizaciones c
+                            JOIN solicitudes s ON c.id_solicitud = s.id_solicitud
+                            WHERE c.id_empresa = %s AND c.estado = 'aceptada'
+                            ORDER BY c.fecha_actualizacion DESC
+                        """, [empresa['id_empresa']])
+                        for row in cursor.fetchall():
+                            servicios_lista.append({
+                                'id_cotizacion': row[0],
+                                'monto': row[1],
+                                'tiempo_estimado': row[2],
+                                'observaciones': row[3],
+                                'estado': row[4],
+                                'fecha_actualizacion': row[5],
+                                'solicitud': {
+                                    'id_solicitud': row[6],
+                                    'origen': row[7],
+                                    'destino': row[8],
+                                    'tipo_servicio': row[9],
+                                    'fecha_servicio': row[10],
+                                }
+                            })
+                    
+                    elif filtro == 'operadores':
+                        cursor.execute("""
+                            SELECT o.id_operador, o.tipo_vehiculo, o.placa, o.capacidad,
+                                   u.nombre, u.email, u.telefono
+                            FROM operadores o
+                            JOIN usuarios u ON o.usuario = u.id_usuario
+                            WHERE o.empresa = %s AND o.autorizado = 1
+                            ORDER BY u.nombre
+                        """, [empresa['id_empresa']])
+                        for row in cursor.fetchall():
+                            operadores_lista.append({
+                                'id_operador': row[0],
+                                'tipo_vehiculo': row[1],
+                                'placa': row[2],
+                                'capacidad': row[3],
+                                'usuario': {
+                                    'nombre': row[4],
+                                    'email': row[5],
+                                    'telefono': row[6],
+                                }
+                            })
+                    
+                    context.update({
+                        'solicitudes_disponibles_count': solicitudes_disponibles_count,
+                        'cotizaciones_pendientes_count': cotizaciones_pendientes_count,
+                        'servicios_asignar_count': servicios_asignar_count,
+                        'operadores_disponibles_count': operadores_disponibles_count,
+                        'solicitudes_lista': solicitudes_lista,
+                        'cotizaciones_lista': cotizaciones_lista,
+                        'servicios_lista': servicios_lista,
+                        'operadores_lista': operadores_lista,
+                    })
+                    print(f"[v0] Datos cargados exitosamente - Filtro: {filtro}")
+                    print(f"[v0] Counts: Disponibles={solicitudes_disponibles_count}, Pendientes={cotizaciones_pendientes_count}, Asignar={servicios_asignar_count}, Operadores={operadores_disponibles_count}")
+                    
+            except Exception as e:
+                print(f"[v0] Error al cargar datos de empresa validada: {e}")
+                import traceback
+                traceback.print_exc()
+        
+        print("[v0] Renderizando template empresa/dashboard.html")
+        return render(request, 'empresa/dashboard.html', context)
+        
+    except Exception as e:
+        print(f"[v0] Error general: {e}")
+        import traceback
+        traceback.print_exc()
+        messages.error(request, f"Error al cargar el dashboard: {str(e)}")
+        return redirect('usuarios:login')
 
 @solo_operador
 def dashboard_operador(request):
@@ -689,6 +977,7 @@ def admin_rechazar_operador(request, operador_id):
         except Operador.DoesNotExist:
             messages.error(request, 'Operador no encontrado.')
     return redirect('usuarios:dashboard_admin')
+
 
 @solo_admin
 def admin_ver_documentos_empresa(request, empresa_id):

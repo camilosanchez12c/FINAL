@@ -110,7 +110,7 @@
                     <div class="text-right">
                         <p class="text-2xl font-bold text-blue-600">${{ cotizacion.monto|floatformat:0 }}</p>
                         {% if cotizacion.tiempo_estimado %}
-                        <p class="text-sm text-gray-600">{{ cotizacion.tiempo_estimado }}</p>
+                        <p class="text-sm text-gray-600">{{ cotizacion.tiempo_estimado }} minutos</p>
                         {% endif %}
                     </div>
                 </div>
@@ -125,8 +125,9 @@
                         Cotización Aceptada
                     </span>
                     {% elif solicitud.estado == 'pendiente' or solicitud.estado == 'cotizada' %}
+                    <!-- Arreglar enlace de aceptar cotización -->
                     <a href="{% url 'solicitudes:aceptar_cotizacion' cotizacion.id_cotizacion %}" 
-                       onclick="return confirm('¿Está seguro de aceptar esta cotización?')"
+                       onclick="return confirm('¿Está seguro de aceptar esta cotización por ${{ cotizacion.monto|floatformat:0 }}?')"
                        class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition text-sm font-semibold">
                         Aceptar Cotización
                     </a>

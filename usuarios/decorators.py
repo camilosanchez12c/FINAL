@@ -42,16 +42,22 @@ def solo_empresa(view_func):
     """Solo permite acceso a usuarios con rol empresa (id_rol = 2)."""
     @wraps(view_func)
     def wrapper(request, *args, **kwargs):
+        print(f"[v0] solo_empresa - usuario_id: {request.session.get('usuario_id')}")
+        print(f"[v0] solo_empresa - usuario_rol: {request.session.get('usuario_rol')}")
+        
         if not request.session.get('usuario_id'):
+            print("[v0] solo_empresa - Sin usuario_id, redirigiendo a login")
             messages.error(request, "Debes iniciar sesión para acceder.")
             return redirect('usuarios:login')
         
         rol_id = request.session.get('usuario_rol')
         if rol_id != 2:
+            print(f"[v0] solo_empresa - Rol {rol_id} != 2, acceso denegado")
             messages.error(request, "No tienes permiso para acceder a esta sección.")
             request.session.flush()
             return redirect('usuarios:login')
         
+        print("[v0] solo_empresa - Acceso permitido, ejecutando vista")
         response = view_func(request, *args, **kwargs)
         response['Cache-Control'] = 'no-cache, no-store, must-revalidate, private'
         response['Pragma'] = 'no-cache'

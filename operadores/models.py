@@ -1,6 +1,5 @@
 from django.db import models
 from usuarios.models import Usuario
-from empresas.models import Empresa
 
 class CategoriaLicencia(models.Model):
     id_categoria = models.AutoField(primary_key=True)
@@ -17,7 +16,7 @@ class CategoriaLicencia(models.Model):
 class Operador(models.Model):
     id_operador = models.AutoField(primary_key=True)
     usuario = models.OneToOneField(Usuario, on_delete=models.CASCADE, related_name='operador', db_column='usuario')
-    empresa = models.ForeignKey(Empresa, on_delete=models.SET_NULL, null=True, blank=True, db_column='empresa')
+    empresa = models.ForeignKey('empresas.Empresa', on_delete=models.SET_NULL, null=True, blank=True, db_column='empresa')
     licencia = models.CharField(max_length=50)
     categoria_licencia = models.ForeignKey(CategoriaLicencia, on_delete=models.PROTECT, db_column='categoria_licencia')
     fecha_vencimiento_licencia = models.DateField(blank=True, null=True)
